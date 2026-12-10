@@ -1,0 +1,1958 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PenguMath — Transformasi Geometri SMA</title>
+
+    <!-- Google Fonts: Plus Jakarta Sans & Fira Code -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Konfigurasi Tema Warna Biru Abu-abu (Slate Blue / Cool Ice Gray) -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"Fira Code"', 'monospace'],
+                    },
+                    colors: {
+                        pengu: {
+                            50: '#f4f7fa',
+                            100: '#e6edf4',
+                            200: '#cbd8e6',
+                            300: '#a3bad1',
+                            400: '#7496b8',
+                            500: '#51789f',
+                            600: '#3e5f83',
+                            700: '#334d6b',
+                            800: '#2d425a',
+                            900: '#28394c',
+                            950: '#1a2533',
+                        },
+                        ice: {
+                            100: '#e0f2fe',
+                            300: '#7dd3fc',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                        }
+                    },
+                    boxShadow: {
+                        'pengu-sm': '0 4px 14px 0 rgba(51, 77, 107, 0.10)',
+                        'pengu-md': '0 10px 25px -5px rgba(51, 77, 107, 0.16)',
+                        'pengu-lg': '0 20px 35px -10px rgba(40, 57, 76, 0.24)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f4f7fa;
+            color: #1a2533;
+            overflow-x: hidden;
+        }
+
+        /* Pola Latar Belakang Salju / Titik Koordinat Halus */
+        .bg-coord-pattern {
+            background-image: radial-gradient(#cbd8e6 1.25px, transparent 1.25px);
+            background-size: 24px 24px;
+        }
+
+        /* Transisi Tab */
+        .tab-panel {
+            display: none;
+            animation: slideFade 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .tab-panel.active {
+            display: block;
+        }
+
+        @keyframes slideFade {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Animasi Mengambang Halus untuk Maskot Pinguin */
+        @keyframes penguinWaddle {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-4px) rotate(-2.5deg); }
+            75% { transform: translateY(-4px) rotate(2.5deg); }
+        }
+        .animate-penguin {
+            animation: penguinWaddle 3.4s ease-in-out infinite;
+            transform-origin: bottom center;
+        }
+
+        /* Kotak Rumus & Matriks */
+        .formula-box {
+            background: linear-gradient(135deg, #f4f7fa 0%, #e6edf4 100%);
+            border-left: 4px solid #3e5f83;
+            font-family: 'Fira Code', monospace;
+        }
+
+        .math-chip {
+            font-family: 'Fira Code', monospace;
+            background-color: #e6edf4;
+            color: #2d425a;
+            padding: 0.15rem 0.45rem;
+            border-radius: 0.375rem;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+
+        /* Tampilan Matriks 2x2 dan 2x1 */
+        .matrix {
+            display: inline-flex;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 0.2rem;
+            font-family: 'Fira Code', monospace;
+        }
+        .matrix-inner {
+            display: inline-grid;
+            border-left: 2px solid currentColor;
+            border-right: 2px solid currentColor;
+            border-radius: 4px;
+            padding: 2px 6px;
+            text-align: center;
+            line-height: 1.3;
+        }
+        .matrix-2x2 {
+            grid-template-columns: repeat(2, minmax(1.6rem, auto));
+            gap: 2px 8px;
+        }
+        .matrix-2x1 {
+            grid-template-columns: 1fr;
+            gap: 2px;
+        }
+
+        /* Hilangkan scrollbar horizontal di nav mobile */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Styling Print untuk Kartu Refleksi */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #reflection-summary-card, #reflection-summary-card * {
+                visibility: visible;
+            }
+            #reflection-summary-card {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                box-shadow: none !important;
+                border: 2px solid #3e5f83 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-coord-pattern min-h-screen flex flex-col selection:bg-pengu-300 selection:text-pengu-950">
+
+    <!-- ==================== HEADER & NAVIGASI TAB STICKY ==================== -->
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-pengu-200 shadow-pengu-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+                <!-- Logo Brand + Mini Pinguin SVG -->
+                <div class="flex items-center justify-between">
+                    <button onclick="switchTab('beranda')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-pengu-600 to-pengu-800 text-white flex items-center justify-center shadow-pengu-sm group-hover:scale-105 transition-transform p-1">
+                            <!-- Mini SVG Pinguin Logo -->
+                            <svg viewBox="0 0 64 64" class="w-full h-full" aria-hidden="true">
+                                <ellipse cx="32" cy="36" rx="19" ry="22" fill="#1e293b"/>
+                                <ellipse cx="32" cy="39" rx="13" ry="16" fill="#f8fafc"/>
+                                <circle cx="26" cy="24" r="2.5" fill="#ffffff"/>
+                                <circle cx="38" cy="24" r="2.5" fill="#ffffff"/>
+                                <circle cx="26.5" cy="24" r="1.2" fill="#0f172a"/>
+                                <circle cx="37.5" cy="24" r="1.2" fill="#0f172a"/>
+                                <polygon points="28,28 36,28 32,33" fill="#f59e0b"/>
+                                <ellipse cx="24" cy="57" rx="5" ry="2.5" fill="#f59e0b"/>
+                                <ellipse cx="40" cy="57" rx="5" ry="2.5" fill="#f59e0b"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="font-extrabold text-lg tracking-tight text-pengu-950 block leading-none">Pengu<span class="text-pengu-500">Math</span></span>
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-pengu-500">Transformasi Geometri SMA</span>
+                        </div>
+                    </button>
+
+                    <!-- Badge Mobile -->
+                    <div class="md:hidden flex items-center gap-1.5 bg-pengu-100 px-3 py-1.5 rounded-full text-xs font-bold text-pengu-700">
+                        <i class="fa-solid fa-snowflake text-ice-500"></i>
+                        <span>Kelas XI / XII</span>
+                    </div>
+                </div>
+
+                <!-- Navigasi Tab Rapi -->
+                <nav aria-label="Navigasi Utama" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 md:pb-0">
+                    <button onclick="switchTab('beranda')" data-tab="beranda" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all">
+                        <i class="fa-solid fa-igloo"></i>
+                        <span>Beranda</span>
+                    </button>
+                    <button onclick="switchTab('tujuan')" data-tab="tujuan" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all">
+                        <i class="fa-solid fa-compass"></i>
+                        <span>Tujuan</span>
+                    </button>
+                    <button onclick="switchTab('materi')" data-tab="materi" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all">
+                        <i class="fa-solid fa-book-open"></i>
+                        <span>Materi & Simulasi</span>
+                    </button>
+                    <button onclick="switchTab('contoh')" data-tab="contoh" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all">
+                        <i class="fa-solid fa-lightbulb"></i>
+                        <span>Contoh Soal</span>
+                    </button>
+                    <button onclick="switchTab('latihan')" data-tab="latihan" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                        <span>Latihan (10)</span>
+                    </button>
+                    <button onclick="switchTab('refleksi')" data-tab="refleksi" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all">
+                        <i class="fa-solid fa-feather-pointed"></i>
+                        <span>Refleksi</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== KONTEN UTAMA ==================== -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+        <!-- ========================================================
+             TAB 1: BERANDA
+             ======================================================== -->
+        <section id="tab-beranda" class="tab-panel active space-y-8">
+            <!-- Hero Section dengan Maskot Pinguin Gemas -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-pengu-800 via-pengu-700 to-pengu-500 text-white p-6 sm:p-10 md:p-12 shadow-pengu-lg">
+                <!-- Dekorasi Latar Belakang Geometris -->
+                <div class="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-ice-300/15 blur-2xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -left-20 w-72 h-72 rounded-full bg-pengu-950/30 blur-xl pointer-events-none"></div>
+
+                <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-7 space-y-5">
+                        <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm border border-white/25 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-ice-100">
+                            <i class="fa-solid fa-snowflake"></i>
+                            <span>Media Pembelajaran Interaktif Matematika SMA</span>
+                        </div>
+                        <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold leading-tight tracking-tight">
+                            Jelajahi Dunia <span class="text-ice-300 underline decoration-ice-300/60 decoration-4 underline-offset-4">Transformasi Geometri</span> Bersama Pipi!
+                        </h1>
+                        <p class="text-pengu-100 text-base sm:text-lg leading-relaxed max-w-2xl">
+                            Kenalan dengan <strong>Pipi si Pinguin</strong> yang siap menemanimu memahami <em>Translasi, Refleksi, Rotasi,</em> dan <em>Dilatasi</em> secara visual di bidang Kartesius, lengkap dengan rumus matriks dan latihan soal interaktif!
+                        </p>
+                        <div class="flex flex-wrap items-center gap-3 pt-2">
+                            <button onclick="switchTab('tujuan')" class="px-6 py-3.5 rounded-2xl bg-white text-pengu-800 font-extrabold text-sm sm:text-base shadow-lg hover:bg-pengu-50 hover:-translate-y-0.5 transition-all flex items-center gap-2">
+                                <span>Mulai Petualangan Belajar</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                            <button onclick="switchTab('materi')" class="px-6 py-3.5 rounded-2xl bg-pengu-950/40 hover:bg-pengu-950/60 border border-white/25 text-white font-bold text-sm sm:text-base transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-grid"></i>
+                                <span>Coba Simulator Koordinat</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Ilustrasi Maskot Pinguin Gemas dengan Papan Koordinat -->
+                    <div class="lg:col-span-5 flex flex-col items-center">
+                        <div class="relative bg-white/95 text-pengu-950 rounded-3xl p-6 shadow-xl border border-pengu-200 w-full max-w-sm text-center">
+                            <!-- Balon Ucapan Pinguin -->
+                            <div class="inline-block bg-ice-100 text-pengu-900 border border-ice-300 px-4 py-1.5 rounded-2xl text-xs font-bold mb-2 shadow-sm">
+                                "Halo! Aku Pipi! Yuk geser, cerminkan, putar, dan perbesar titik bersamaku!" 🐧❄️
+                            </div>
+
+                            <!-- SVG Maskot Pinguin Gemas Memegang Penggaris / Pensil -->
+                            <div class="w-44 h-44 mx-auto animate-penguin">
+                                <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-md" aria-label="Maskot Pinguin Pipi">
+                                    <!-- Bayangan Es -->
+                                    <ellipse cx="100" cy="184" rx="58" ry="10" fill="#cbd8e6" opacity="0.75"/>
+                                    <!-- Kaki Oranye Gemas -->
+                                    <ellipse cx="76" cy="176" rx="16" ry="8" fill="#f59e0b"/>
+                                    <ellipse cx="124" cy="176" rx="16" ry="8" fill="#f59e0b"/>
+                                    <!-- Sayap Kiri -->
+                                    <path d="M 46 95 C 22 105, 18 135, 38 142 C 48 145, 54 125, 56 112 Z" fill="#28394c"/>
+                                    <!-- Sayap Kanan Melambai -->
+                                    <path d="M 154 92 C 180 78, 190 105, 172 122 C 162 130, 152 115, 146 105 Z" fill="#28394c"/>
+                                    <!-- Badan Pinguin Biru Abu Gelap -->
+                                    <ellipse cx="100" cy="112" rx="54" ry="66" fill="#2d425a"/>
+                                    <!-- Perut Putih Salju -->
+                                    <ellipse cx="100" cy="122" rx="38" ry="48" fill="#f8fafc"/>
+                                    <!-- Kepala -->
+                                    <circle cx="100" cy="64" r="40" fill="#2d425a"/>
+                                    <!-- Area Wajah Putih -->
+                                    <path d="M 70 64 C 70 46, 95 46, 100 58 C 105 46, 130 46, 130 64 C 130 82, 115 90, 100 90 C 85 90, 70 82, 70 64 Z" fill="#f8fafc"/>
+                                    <!-- Syal Biru Es -->
+                                    <path d="M 64 92 Q 100 106 136 92 L 139 104 Q 100 118 61 104 Z" fill="#0ea5e9"/>
+                                    <path d="M 116 102 L 128 134 L 114 136 L 106 105 Z" fill="#0284c7"/>
+                                    <!-- Mata Berbinar -->
+                                    <circle cx="85" cy="63" r="6" fill="#1a2533"/>
+                                    <circle cx="115" cy="63" r="6" fill="#1a2533"/>
+                                    <circle cx="83" cy="61" r="2.2" fill="#ffffff"/>
+                                    <circle cx="113" cy="61" r="2.2" fill="#ffffff"/>
+                                    <!-- Pipi Merona Lembut -->
+                                    <ellipse cx="75" cy="72" rx="5.5" ry="3.2" fill="#93c5fd" opacity="0.85"/>
+                                    <ellipse cx="125" cy="72" rx="5.5" ry="3.2" fill="#93c5fd" opacity="0.85"/>
+                                    <!-- Paruh Kuning -->
+                                    <path d="M 91 71 Q 100 67 109 71 Q 105 82 100 82 Q 95 82 91 71 Z" fill="#f59e0b"/>
+                                    <!-- Topi Rajut Kecil -->
+                                    <path d="M 74 34 Q 100 14 126 34 Z" fill="#51789f"/>
+                                    <rect x="71" y="31" width="58" height="7" rx="3.5" fill="#7dd3fc"/>
+                                    <circle cx="100" cy="17" r="6" fill="#e0f2fe"/>
+                                </svg>
+                            </div>
+
+                            <!-- 4 Ringkasan Jenis Transformasi -->
+                            <div class="grid grid-cols-2 gap-2 mt-2 text-left">
+                                <div class="p-2.5 rounded-xl bg-pengu-50 border border-pengu-200">
+                                    <div class="text-[11px] font-extrabold text-pengu-600">1. TRANSLASI</div>
+                                    <div class="text-xs font-bold text-pengu-900">Pergeseran (a, b)</div>
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-pengu-50 border border-pengu-200">
+                                    <div class="text-[11px] font-extrabold text-pengu-600">2. REFLEKSI</div>
+                                    <div class="text-xs font-bold text-pengu-900">Pencerminan</div>
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-pengu-50 border border-pengu-200">
+                                    <div class="text-[11px] font-extrabold text-pengu-600">3. ROTASI</div>
+                                    <div class="text-xs font-bold text-pengu-900">Perputaran Sudut &theta;</div>
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-pengu-50 border border-pengu-200">
+                                    <div class="text-[11px] font-extrabold text-pengu-600">4. DILATASI</div>
+                                    <div class="text-xs font-bold text-pengu-900">Perkalian Skala k</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kartu Peta Alur Belajar -->
+            <div>
+                <div class="text-center max-w-2xl mx-auto mb-6">
+                    <h2 class="text-2xl font-extrabold text-pengu-950">Peta Belajar Transformasi Geometri</h2>
+                    <p class="text-sm sm:text-base text-pengu-700 mt-1">Ikuti 5 tahapan berikut agar kamu mahir menentukan bayangan titik, garis, maupun kurva!</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                    <div onclick="switchTab('tujuan')" class="cursor-pointer group bg-white p-5 rounded-2xl border border-pengu-200 shadow-pengu-sm hover:shadow-pengu-md hover:-translate-y-1 transition-all">
+                        <div class="w-11 h-11 rounded-xl bg-pengu-100 text-pengu-700 flex items-center justify-center font-extrabold text-lg mb-3 group-hover:bg-pengu-700 group-hover:text-white transition-colors">1</div>
+                        <h3 class="font-bold text-pengu-950 mb-1">Tujuan Belajar</h3>
+                        <p class="text-xs text-pengu-600 leading-relaxed">Ketahui target kompetensi & penerapan transformasi di dunia nyata.</p>
+                    </div>
+
+                    <div onclick="switchTab('materi')" class="cursor-pointer group bg-white p-5 rounded-2xl border border-pengu-200 shadow-pengu-sm hover:shadow-pengu-md hover:-translate-y-1 transition-all">
+                        <div class="w-11 h-11 rounded-xl bg-pengu-100 text-pengu-700 flex items-center justify-center font-extrabold text-lg mb-3 group-hover:bg-pengu-700 group-hover:text-white transition-colors">2</div>
+                        <h3 class="font-bold text-pengu-950 mb-1">Materi & Kanvas</h3>
+                        <p class="text-xs text-pengu-600 leading-relaxed">Pelajari rumus koordinat, matriks & gerakkan Pipi di bidang Kartesius.</p>
+                    </div>
+
+                    <div onclick="switchTab('contoh')" class="cursor-pointer group bg-white p-5 rounded-2xl border border-pengu-200 shadow-pengu-sm hover:shadow-pengu-md hover:-translate-y-1 transition-all">
+                        <div class="w-11 h-11 rounded-xl bg-pengu-100 text-pengu-700 flex items-center justify-center font-extrabold text-lg mb-3 group-hover:bg-pengu-700 group-hover:text-white transition-colors">3</div>
+                        <h3 class="font-bold text-pengu-950 mb-1">Contoh & Bahas</h3>
+                        <p class="text-xs text-pengu-600 leading-relaxed">6 contoh soal SMA hingga komposisi & kurva dengan tombol pembahasan.</p>
+                    </div>
+
+                    <div onclick="switchTab('latihan')" class="cursor-pointer group bg-white p-5 rounded-2xl border border-pengu-200 shadow-pengu-sm hover:shadow-pengu-md hover:-translate-y-1 transition-all">
+                        <div class="w-11 h-11 rounded-xl bg-pengu-100 text-pengu-700 flex items-center justify-center font-extrabold text-lg mb-3 group-hover:bg-pengu-700 group-hover:text-white transition-colors">4</div>
+                        <h3 class="font-bold text-pengu-950 mb-1">Kuis 10 Soal</h3>
+                        <p class="text-xs text-pengu-600 leading-relaxed">Uji kemampuan dengan pilihan ganda A–E, timer opsional & koreksi otomatis.</p>
+                    </div>
+
+                    <div onclick="switchTab('refleksi')" class="cursor-pointer group bg-white p-5 rounded-2xl border border-pengu-200 shadow-pengu-sm hover:shadow-pengu-md hover:-translate-y-1 transition-all sm:col-span-2 lg:col-span-1">
+                        <div class="w-11 h-11 rounded-xl bg-pengu-100 text-pengu-700 flex items-center justify-center font-extrabold text-lg mb-3 group-hover:bg-pengu-700 group-hover:text-white transition-colors">5</div>
+                        <h3 class="font-bold text-pengu-950 mb-1">Refleksi Diri</h3>
+                        <p class="text-xs text-pengu-600 leading-relaxed">Evaluasi pemahamanmu dan cetak Kartu Refleksi bertema pinguin.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================
+             TAB 2: TUJUAN PEMBELAJARAN
+             ======================================================== -->
+        <section id="tab-tujuan" class="tab-panel space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-pengu-200 shadow-pengu-sm">
+                <div class="flex items-center gap-3.5 mb-4">
+                    <div class="w-12 h-12 rounded-2xl bg-pengu-100 text-pengu-700 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-compass"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-pengu-500">Capaian Pembelajaran</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-pengu-950">Tujuan Pembelajaran</h2>
+                    </div>
+                </div>
+
+                <p class="text-pengu-800 leading-relaxed">
+                    Setelah mempelajari materi dan menggunakan simulasi interaktif pada <strong>PenguMath</strong>, peserta didik diharapkan mampu:
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+                    <div class="flex items-start gap-3.5 p-4 rounded-2xl bg-pengu-50 border border-pengu-200">
+                        <span class="w-7 h-7 rounded-full bg-pengu-700 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                        <div>
+                            <h3 class="font-bold text-pengu-950">Memahami Konsep & Sifat Transformasi</h3>
+                            <p class="text-sm text-pengu-700 mt-1">Menjelaskan perbedaan mendasar antara Translasi (pergeseran), Refleksi (pencerminan), Rotasi (perputaran), dan Dilatasi (perkalian/perubahan ukuran).</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-3.5 p-4 rounded-2xl bg-pengu-50 border border-pengu-200">
+                        <span class="w-7 h-7 rounded-full bg-pengu-700 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                        <div>
+                            <h3 class="font-bold text-pengu-950">Menentukan Bayangan Titik dengan Rumus & Matriks</h3>
+                            <p class="text-sm text-pengu-700 mt-1">Menentukan koordinat bayangan <span class="math-chip">A'(x', y')</span> menggunakan aturan aljabar maupun perkalian matriks transformasi.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-3.5 p-4 rounded-2xl bg-pengu-50 border border-pengu-200">
+                        <span class="w-7 h-7 rounded-full bg-pengu-700 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                        <div>
+                            <h3 class="font-bold text-pengu-950">Menentukan Bayangan Garis & Kurva</h3>
+                            <p class="text-sm text-pengu-700 mt-1">Menerapkan prinsip substitusi balik untuk menemukan persamaan garis atau kurva hasil suatu transformasi geometri.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-3.5 p-4 rounded-2xl bg-pengu-50 border border-pengu-200">
+                        <span class="w-7 h-7 rounded-full bg-pengu-700 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">4</span>
+                        <div>
+                            <h3 class="font-bold text-pengu-950">Menyelesaikan Komposisi Transformasi</h3>
+                            <p class="text-sm text-pengu-700 mt-1">Menentukan hasil bayangan dari gabungan dua transformasi berurutan (<span class="math-chip">T<sub>2</sub> &compfn; T<sub>1</sub></span>) secara tepat dan teliti.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Penerapan Transformasi dalam Dunia Nyata -->
+            <div class="bg-gradient-to-r from-pengu-100 to-ice-100 rounded-3xl p-6 sm:p-8 border border-pengu-200">
+                <h3 class="text-xl font-extrabold text-pengu-950 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-gamepad text-pengu-600"></i>
+                    <span>Transformasi Geometri di Sekitar Kita</span>
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white/90 p-4 rounded-2xl shadow-sm">
+                        <div class="text-xl text-pengu-600 mb-2"><i class="fa-solid fa-arrows-up-down-left-right"></i></div>
+                        <h4 class="font-bold text-pengu-950 text-sm">Translasi: Animasi Game</h4>
+                        <p class="text-xs text-pengu-700 mt-1 leading-relaxed">Gerakan karakter melompat atau berjalan mendatar di layar game menggunakan vektor pergeseran (x+a, y+b).</p>
+                    </div>
+                    <div class="bg-white/90 p-4 rounded-2xl shadow-sm">
+                        <div class="text-xl text-pengu-600 mb-2"><i class="fa-solid fa-clone"></i></div>
+                        <h4 class="font-bold text-pengu-950 text-sm">Refleksi: Desain & Batik</h4>
+                        <p class="text-xs text-pengu-700 mt-1 leading-relaxed">Motif batik simetris, arsitektur bangunan, dan efek flip horizontal/vertikal pada aplikasi edit foto.</p>
+                    </div>
+                    <div class="bg-white/90 p-4 rounded-2xl shadow-sm">
+                        <div class="text-xl text-pengu-600 mb-2"><i class="fa-solid fa-rotate"></i></div>
+                        <h4 class="font-bold text-pengu-950 text-sm">Rotasi: Kincir & Radar</h4>
+                        <p class="text-xs text-pengu-700 mt-1 leading-relaxed">Perputaran bianglala, jarum jam, baling-baling turbin angin, serta pemindaian sudut radar.</p>
+                    </div>
+                    <div class="bg-white/90 p-4 rounded-2xl shadow-sm">
+                        <div class="text-xl text-pengu-600 mb-2"><i class="fa-solid fa-magnifying-glass-plus"></i></div>
+                        <h4 class="font-bold text-pengu-950 text-sm">Dilatasi: Zoom & Fotografi</h4>
+                        <p class="text-xs text-pengu-700 mt-1 leading-relaxed">Fitur zoom-in dan zoom-out pada kamera ponsel maupun pembuatan maket arsitektur berskala.</p>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex justify-end">
+                    <button onclick="switchTab('materi')" class="px-5 py-2.5 rounded-xl bg-pengu-700 hover:bg-pengu-800 text-white font-bold text-sm shadow-pengu-sm transition-all flex items-center gap-2">
+                        <span>Lanjut ke Materi & Kanvas Interaktif</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================
+             TAB 3: MATERI LENGKAP + SIMULATOR KANVAS KARTESIUS
+             ======================================================== -->
+        <section id="tab-materi" class="tab-panel space-y-8">
+            
+            <!-- SIMULATOR VISUAL KANVAS KARTESIUS INTERAKTIF -->
+            <div class="bg-white rounded-3xl p-5 sm:p-8 border border-pengu-200 shadow-pengu-md space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-pengu-100 pb-4">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-ice-100 text-pengu-800 text-xs font-extrabold uppercase tracking-wider">
+                            <i class="fa-solid fa-flask text-ice-600"></i> Laboratorium Koordinat Pipi
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-pengu-950 mt-1">Simulator Transformasi Kartesius</h2>
+                        <p class="text-sm text-pengu-700">Atur koordinat awal <strong>Pipi A(x, y)</strong>, pilih jenis transformasi, dan lihat perpindahan bayangannya <strong>A'(x', y')</strong> secara langsung!</p>
+                    </div>
+                    <button onclick="resetCanvasSim()" class="self-start md:self-center px-3.5 py-2 rounded-xl bg-pengu-100 hover:bg-pengu-200 text-pengu-800 text-xs font-bold transition-colors">
+                        <i class="fa-solid fa-rotate-left mr-1"></i> Reset Posisi
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <!-- Panel Kontrol Kiri -->
+                    <div class="lg:col-span-5 space-y-4 bg-pengu-50/80 p-5 rounded-2xl border border-pengu-200">
+                        <!-- Input Koordinat Titik Awal A(x,y) -->
+                        <div>
+                            <div class="text-xs font-extrabold uppercase tracking-wider text-pengu-700 mb-2">1. Titik Awal Pinguin A(x, y):</div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label for="sim-x" class="block text-xs font-bold text-pengu-800 mb-1">Koordinat x (-8 s.d 8)</label>
+                                    <input type="number" id="sim-x" min="-8" max="8" value="2" oninput="runTransformSim()" class="w-full px-3 py-2 rounded-xl bg-white border border-pengu-300 font-mono font-bold text-pengu-950 focus:border-pengu-600 focus:outline-none">
+                                </div>
+                                <div>
+                                    <label for="sim-y" class="block text-xs font-bold text-pengu-800 mb-1">Koordinat y (-8 s.d 8)</label>
+                                    <input type="number" id="sim-y" min="-8" max="8" value="3" oninput="runTransformSim()" class="w-full px-3 py-2 rounded-xl bg-white border border-pengu-300 font-mono font-bold text-pengu-950 focus:border-pengu-600 focus:outline-none">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pilih Jenis Transformasi -->
+                        <div>
+                            <label for="sim-type" class="block text-xs font-extrabold uppercase tracking-wider text-pengu-700 mb-1.5">2. Pilih Jenis Transformasi:</label>
+                            <select id="sim-type" onchange="handleTransformTypeChange()" class="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-pengu-300 font-bold text-sm text-pengu-950 focus:border-pengu-600 focus:outline-none">
+                                <option value="translasi">Translasi (Pergeseran T[a, b])</option>
+                                <option value="refleksi">Refleksi (Pencerminan)</option>
+                                <option value="rotasi">Rotasi (Perputaran Pusat O(0,0))</option>
+                                <option value="dilatasi">Dilatasi (Perkalian Pusat O(0,0))</option>
+                            </select>
+                        </div>
+
+                        <!-- Parameter Dinamis sesuai Transformasi -->
+                        <div id="sim-params-container" class="p-3.5 rounded-xl bg-white border border-pengu-200 space-y-3">
+                            <!-- Diisi oleh JS -->
+                        </div>
+
+                        <!-- Kotak Hasil Perhitungan Rumus -->
+                        <div class="p-4 rounded-xl bg-pengu-800 text-white space-y-1.5">
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-ice-300">Hasil Transformasi:</div>
+                            <div id="sim-result-coord" class="font-mono text-lg font-extrabold">A(2, 3) &rarr; A'(5, 1)</div>
+                            <div id="sim-result-formula" class="font-mono text-xs text-pengu-100 leading-relaxed">
+                                x' = 2 + 3 = 5, y' = 3 + (-2) = 1
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kanvas Kartesius Kanan -->
+                    <div class="lg:col-span-7 flex flex-col items-center">
+                        <div id="canvas-wrapper" class="w-full aspect-square max-w-[480px] bg-white rounded-2xl border-2 border-pengu-200 shadow-inner overflow-hidden relative">
+                            <canvas id="cartesian-canvas" class="w-full h-full block"></canvas>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-center gap-4 mt-3 text-xs font-bold text-pengu-800">
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-pengu-700 inline-block"></span> Titik Awal A(x, y)</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-ice-500 inline-block"></span> Bayangan Pipi A'(x', y')</span>
+                            <span class="flex items-center gap-1.5"><span class="w-5 border-t-2 border-dashed border-amber-500 inline-block"></span> Lintasan / Cermin</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RANGKUMAN MATERI LENGKAP 4 TRANSFORMASI -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-pengu-200 shadow-pengu-sm space-y-8">
+                <div class="border-b border-pengu-100 pb-4">
+                    <span class="text-xs font-bold uppercase tracking-wider text-pengu-500">Teori & Rumus Matriks</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-pengu-950 mt-1">Materi Lengkap Transformasi Geometri</h2>
+                </div>
+
+                <!-- 1. TRANSLASI -->
+                <div class="space-y-3">
+                    <h3 class="text-xl font-extrabold text-pengu-900 flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-lg bg-pengu-700 text-white text-sm flex items-center justify-center">1</span>
+                        <span>Translasi (Pergeseran)</span>
+                    </h3>
+                    <p class="text-pengu-800 leading-relaxed text-sm sm:text-base">
+                        <strong>Translasi</strong> adalah transformasi yang memindahkan setiap titik pada bidang menurut jarak dan arah tertentu tanpa mengubah bentuk maupun ukuran bangun. Translasi diwakili oleh vektor geser <span class="math-chip">T = (a, b)</span>, di mana <strong>a</strong> adalah pergeseran horizontal (kanan/kiri) dan <strong>b</strong> adalah pergeseran vertikal (atas/bawah).
+                    </p>
+                    <div class="formula-box p-4 rounded-xl text-sm sm:text-base text-pengu-950 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <div class="text-xs font-sans font-bold uppercase text-pengu-600 mb-1">Rumus Koordinat:</div>
+                            <div class="font-bold">A(x, y) &xrightarrow{T(a, b)} A'(x + a, y + b)</div>
+                        </div>
+                        <div class="bg-white/80 px-4 py-2 rounded-lg border border-pengu-200">
+                            <span class="text-xs font-sans font-bold text-pengu-600 block mb-1">Bentuk Matriks:</span>
+                            <span class="matrix"><span class="matrix-inner matrix-2x1"><span>x'</span><span>y'</span></span></span> =
+                            <span class="matrix"><span class="matrix-inner matrix-2x1"><span>x</span><span>y</span></span></span> +
+                            <span class="matrix"><span class="matrix-inner matrix-2x1"><span>a</span><span>b</span></span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. REFLEKSI -->
+                <div class="space-y-3 pt-2">
+                    <h3 class="text-xl font-extrabold text-pengu-900 flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-lg bg-pengu-700 text-white text-sm flex items-center justify-center">2</span>
+                        <span>Refleksi (Pencerminan)</span>
+                    </h3>
+                    <p class="text-pengu-800 leading-relaxed text-sm sm:text-base">
+                        <strong>Refleksi</strong> adalah transformasi yang memindahkan setiap titik dengan sifat bayangan cermin datar: jarak titik asal ke cermin sama dengan jarak bayangan ke cermin, serta garis penghubungnya tegak lurus terhadap cermin.
+                    </p>
+
+                    <div class="overflow-x-auto rounded-2xl border border-pengu-200">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="bg-pengu-700 text-white">
+                                    <th class="p-3.5 font-bold">Jenis Pencerminan</th>
+                                    <th class="p-3.5 font-bold">Bayangan A'(x', y')</th>
+                                    <th class="p-3.5 font-bold">Matriks Transformasi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-pengu-200 bg-white font-mono">
+                                <tr class="hover:bg-pengu-50">
+                                    <td class="p-3 font-sans font-semibold">Terhadap Sumbu X</td>
+                                    <td class="p-3 font-bold text-pengu-800">(x, -y)</td>
+                                    <td class="p-3"><span class="matrix"><span class="matrix-inner matrix-2x2"><span>1</span><span>0</span><span>0</span><span>-1</span></span></span></td>
+                                </tr>
+                                <tr class="hover:bg-pengu-50">
+                                    <td class="p-3 font-sans font-semibold">Terhadap Sumbu Y</td>
+                                    <td class="p-3 font-bold text-pengu-800">(-x, y)</td>
+                                    <td class="p-3"><span class="matrix"><span class="matrix-inner matrix-2x2"><span>-1</span><span>0</span><span>0</span><span>1</span></span></span></td>
+                                </tr>
+                                <tr class="hover:bg-pengu-50">
+                                    <td class="p-3 font-sans font-semibold">Terhadap Titik Asal O(0, 0)</td>
+                                    <td class="p-3 font-bold text-pengu-800">(-x, -y)</td>
+                                    <td class="p-3"><span class="matrix"><span class="matrix-inner matrix-2x2"><span>-1</span><span>0</span><span>0</span><span>-1</span></span></span></td>
+                                </tr>
+                                <tr class="hover:bg-pengu-50">
+                                    <td class="p-3 font-sans font-semibold">Terhadap Garis y = x</td>
+                                    <td class="p-3 font-bold text-pengu-800">(y, x)</td>
+                                    <td class="p-3"><span class="matrix"><span class="matrix-inner matrix-2x2"><span>0</span><span>1</span><span>1</span><span>0</span></span></span></td>
+                                </tr>
+                                <tr class="hover:bg-pengu-50">
+                                    <td class="p-3 font-sans font-semibold">Terhadap Garis y = -x</td>
+                                    <td class="p-3 font-bold text-pengu-800">(-y, -x)</td>
+                                    <td class="p-3"><span class="matrix"><span class="matrix-inner matrix-2x2"><span>0</span><span>-1</span><span>-1</span><span>0</span></span></span></td>
+                                </tr>
+                                <tr class="hover:bg-pengu-50">
+                                    <td class="p-3 font-sans font-semibold">Terhadap Garis x = h</td>
+                                    <td class="p-3 font-bold text-pengu-800">(2h - x, y)</td>
+                                    <td class="p-3 font-sans text-xs text-pengu-600">Pergeseran sumbu simetri</td>
+                                </tr>
+                                <tr class="hover:bg-pengu-50">
+                                    <td class="p-3 font-sans font-semibold">Terhadap Garis y = k</td>
+                                    <td class="p-3 font-bold text-pengu-800">(x, 2k - y)</td>
+                                    <td class="p-3 font-sans text-xs text-pengu-600">Pergeseran sumbu simetri</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 3. ROTASI -->
+                <div class="space-y-3 pt-2">
+                    <h3 class="text-xl font-extrabold text-pengu-900 flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-lg bg-pengu-700 text-white text-sm flex items-center justify-center">3</span>
+                        <span>Rotasi (Perputaran)</span>
+                    </h3>
+                    <p class="text-pengu-800 leading-relaxed text-sm sm:text-base">
+                        <strong>Rotasi</strong> memutar setiap titik sejauh sudut <span class="math-chip">&theta;</span> terhadap titik pusat tertentu. Kesepakatan arah sudut: <strong>positif (+)</strong> berarti berlawanan arah jarum jam, sedangkan <strong>negatif (-)</strong> berarti searah jarum jam.
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="formula-box p-4 rounded-xl space-y-2 text-xs sm:text-sm">
+                            <div class="font-sans font-extrabold text-pengu-800">A. Rotasi Pusat O(0, 0) sejauh &theta;:</div>
+                            <div>
+                                <span class="matrix"><span class="matrix-inner matrix-2x1"><span>x'</span><span>y'</span></span></span> =
+                                <span class="matrix"><span class="matrix-inner matrix-2x2"><span>cos &theta;</span><span>-sin &theta;</span><span>sin &theta;</span><span>cos &theta;</span></span></span>
+                                <span class="matrix"><span class="matrix-inner matrix-2x1"><span>x</span><span>y</span></span></span>
+                            </div>
+                            <ul class="font-mono text-xs space-y-1 pt-1 text-pengu-900">
+                                <li>• &theta; = +90&deg; / -270&deg; &rarr; <strong>(-y, x)</strong></li>
+                                <li>• &theta; = -90&deg; / +270&deg; &rarr; <strong>(y, -x)</strong></li>
+                                <li>• &theta; = &plusmn;180&deg; &rarr; <strong>(-x, -y)</strong></li>
+                            </ul>
+                        </div>
+
+                        <div class="formula-box p-4 rounded-xl space-y-2 text-xs sm:text-sm">
+                            <div class="font-sans font-extrabold text-pengu-800">B. Rotasi Pusat P(a, b) sejauh &theta;:</div>
+                            <div>
+                                <span class="matrix"><span class="matrix-inner matrix-2x1"><span>x' - a</span><span>y' - b</span></span></span> =
+                                <span class="matrix"><span class="matrix-inner matrix-2x2"><span>cos &theta;</span><span>-sin &theta;</span><span>sin &theta;</span><span>cos &theta;</span></span></span>
+                                <span class="matrix"><span class="matrix-inner matrix-2x1"><span>x - a</span><span>y - b</span></span></span>
+                            </div>
+                            <p class="font-sans text-xs text-pengu-700 pt-1">
+                                Tips cepat: Kurangi titik awal dengan pusat P(a, b), rotasikan seperti pusat O(0,0), lalu tambahkan kembali dengan (a, b).
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. DILATASI -->
+                <div class="space-y-3 pt-2">
+                    <h3 class="text-xl font-extrabold text-pengu-900 flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-lg bg-pengu-700 text-white text-sm flex items-center justify-center">4</span>
+                        <span>Dilatasi (Perkalian / Perubahan Ukuran)</span>
+                    </h3>
+                    <p class="text-pengu-800 leading-relaxed text-sm sm:text-base">
+                        <strong>Dilatasi</strong> mengubah ukuran (memperbesar atau memperkecil) suatu bangun berdasarkan titik pusat dan <strong>faktor skala (k)</strong>. Jika <span class="math-chip">|k| &gt; 1</span> bangun diperbesar, jika <span class="math-chip">0 &lt; |k| &lt; 1</span> bangun diperkecil, dan jika <span class="math-chip">k &lt; 0</span> arah bayangan berlawanan dari pusat.
+                    </p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="formula-box p-4 rounded-xl text-xs sm:text-sm space-y-1.5">
+                            <div class="font-sans font-extrabold text-pengu-800">A. Dilatasi Pusat O(0, 0) faktor skala k:</div>
+                            <div class="font-bold text-base text-pengu-950">A(x, y) &xrightarrow{[O, k]} A'(kx, ky)</div>
+                            <div>
+                                Matriks: <span class="matrix"><span class="matrix-inner matrix-2x2"><span>k</span><span>0</span><span>0</span><span>k</span></span></span>
+                            </div>
+                        </div>
+
+                        <div class="formula-box p-4 rounded-xl text-xs sm:text-sm space-y-1.5">
+                            <div class="font-sans font-extrabold text-pengu-800">B. Dilatasi Pusat P(a, b) faktor skala k:</div>
+                            <div class="font-bold text-sm sm:text-base text-pengu-950">x' = a + k(x - a) &nbsp;|&nbsp; y' = b + k(y - b)</div>
+                            <div class="font-sans text-xs text-pengu-700">Luas bayangan = <strong>k<sup>2</sup> &times; Luas semula</strong></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end">
+                <button onclick="switchTab('contoh')" class="px-5 py-2.5 rounded-xl bg-pengu-700 hover:bg-pengu-800 text-white font-bold text-sm shadow-pengu-sm transition-all flex items-center gap-2">
+                    <span>Lanjut ke Contoh Soal & Pembahasan</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================
+             TAB 4: CONTOH SOAL & PEMBAHASAN (6 VARIASI SMA)
+             ======================================================== -->
+        <section id="tab-contoh" class="tab-panel space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-pengu-200 shadow-pengu-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-pengu-100 pb-5">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-pengu-500">Latihan Terbimbing</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-pengu-950 mt-1">6 Contoh Soal & Pembahasan SMA</h2>
+                        <p class="text-sm text-pengu-700 mt-1">Uji pemahamanmu terlebih dahulu, lalu klik tombol <strong>Lihat Pembahasan</strong> untuk melihat cara penyelesaiannya!</p>
+                    </div>
+                    <button onclick="toggleAllExamples()" id="btn-toggle-all-examples" class="self-start sm:self-center px-4 py-2 rounded-xl bg-pengu-100 hover:bg-pengu-200 text-pengu-800 text-xs font-bold transition-colors shrink-0">
+                        <i class="fa-solid fa-eye mr-1"></i> Buka Semua Pembahasan
+                    </button>
+                </div>
+
+                <!-- Container 6 Contoh Soal -->
+                <div id="examples-list-container" class="space-y-5 mt-6"></div>
+            </div>
+
+            <div class="flex justify-end">
+                <button onclick="switchTab('latihan')" class="px-5 py-2.5 rounded-xl bg-pengu-700 hover:bg-pengu-800 text-white font-bold text-sm shadow-pengu-sm transition-all flex items-center gap-2">
+                    <span>Tantang Dirimu di Kuis 10 Soal</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================
+             TAB 5: LATIHAN SOAL (10 SOAL PILIHAN GANDA A-E + TIMER)
+             ======================================================== -->
+        <section id="tab-latihan" class="tab-panel space-y-6">
+
+            <!-- Layar Awal / Pengaturan Timer Opsional -->
+            <div id="quiz-intro-view" class="bg-white rounded-3xl p-6 sm:p-10 border border-pengu-200 shadow-pengu-sm max-w-3xl mx-auto text-center space-y-6">
+                <!-- Maskot Pinguin Penyemangat Kuis -->
+                <div class="w-24 h-24 mx-auto animate-penguin">
+                    <svg viewBox="0 0 120 120" class="w-full h-full" aria-hidden="true">
+                        <ellipse cx="60" cy="68" rx="34" ry="40" fill="#2d425a"/>
+                        <ellipse cx="60" cy="74" rx="23" ry="29" fill="#f8fafc"/>
+                        <circle cx="60" cy="38" r="24" fill="#2d425a"/>
+                        <path d="M 42 38 C 42 27, 57 27, 60 35 C 63 27, 78 27, 78 38 C 78 49, 69 54, 60 54 C 51 54, 42 49, 42 38 Z" fill="#f8fafc"/>
+                        <circle cx="51" cy="37" r="3.5" fill="#1a2533"/>
+                        <circle cx="69" cy="37" r="3.5" fill="#1a2533"/>
+                        <circle cx="50" cy="36" r="1.3" fill="#ffffff"/>
+                        <circle cx="68" cy="36" r="1.3" fill="#ffffff"/>
+                        <polygon points="55,42 65,42 60,49" fill="#f59e0b"/>
+                        <ellipse cx="46" cy="107" rx="9" ry="4.5" fill="#f59e0b"/>
+                        <ellipse cx="74" cy="107" rx="9" ry="4.5" fill="#f59e0b"/>
+                        <!-- Pita Juara -->
+                        <path d="M 38 55 Q 60 64 82 55 L 84 62 Q 60 71 36 62 Z" fill="#0ea5e9"/>
+                    </svg>
+                </div>
+
+                <div class="space-y-2">
+                    <span class="px-3 py-1 rounded-full bg-pengu-100 text-pengu-700 text-xs font-extrabold uppercase tracking-wider">Evaluasi Mandiri</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-pengu-950">Kuis Transformasi Geometri SMA</h2>
+                    <p class="text-pengu-700 text-sm sm:text-base max-w-xl mx-auto">
+                        Pipi sudah menyiapkan <strong>10 soal pilihan ganda (A – E)</strong> seputar Translasi, Refleksi, Rotasi, Dilatasi, dan Komposisi Transformasi. Pilih mode waktu di bawah ini untuk memulai!
+                    </p>
+                </div>
+
+                <!-- Pilihan Mode Timer Opsional (Tanpa Timer / 15 Menit / 20 Menit) -->
+                <div class="bg-pengu-50 border border-pengu-200 rounded-2xl p-5 max-w-lg mx-auto text-left space-y-3">
+                    <div class="text-sm font-extrabold text-pengu-950 flex items-center gap-2">
+                        <i class="fa-solid fa-stopwatch text-pengu-600"></i>
+                        <span>Pilih Pengaturan Timer Opsional:</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="quiz-timer-opt" value="0" checked class="peer sr-only">
+                            <div class="p-3 rounded-xl bg-white border-2 border-pengu-200 peer-checked:border-pengu-700 peer-checked:bg-pengu-100/70 transition-all text-center">
+                                <div class="font-bold text-sm text-pengu-950">Tanpa Timer</div>
+                                <div class="text-[11px] text-pengu-600 mt-0.5">Santai & teliti</div>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="quiz-timer-opt" value="15" class="peer sr-only">
+                            <div class="p-3 rounded-xl bg-white border-2 border-pengu-200 peer-checked:border-pengu-700 peer-checked:bg-pengu-100/70 transition-all text-center">
+                                <div class="font-bold text-sm text-pengu-950">15 Menit</div>
+                                <div class="text-[11px] text-pengu-600 mt-0.5">Tantangan cepat</div>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="quiz-timer-opt" value="20" class="peer sr-only">
+                            <div class="p-3 rounded-xl bg-white border-2 border-pengu-200 peer-checked:border-pengu-700 peer-checked:bg-pengu-100/70 transition-all text-center">
+                                <div class="font-bold text-sm text-pengu-950">20 Menit</div>
+                                <div class="text-[11px] text-pengu-600 mt-0.5">Simulasi ulangan</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <button onclick="startQuiz()" class="px-8 py-4 rounded-2xl bg-gradient-to-r from-pengu-700 to-pengu-500 hover:from-pengu-800 hover:to-pengu-600 text-white font-extrabold text-base shadow-pengu-md hover:-translate-y-0.5 transition-all inline-flex items-center gap-2.5">
+                        <i class="fa-solid fa-play"></i>
+                        <span>Mulai Kuis Sekarang</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Layar Pengerjaan Kuis -->
+            <div id="quiz-active-view" class="hidden space-y-6">
+                <!-- Bar Status Kuis -->
+                <div class="bg-white rounded-2xl p-4 border border-pengu-200 shadow-pengu-sm flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <span class="px-3 py-1.5 rounded-xl bg-pengu-100 text-pengu-800 font-extrabold text-sm">
+                            Terjawab: <span id="quiz-answered-num">0</span>/10
+                        </span>
+                        <div class="hidden sm:block w-40 h-2.5 bg-pengu-100 rounded-full overflow-hidden">
+                            <div id="quiz-prog-bar" class="h-full bg-pengu-600 transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <div id="quiz-timer-box" class="hidden items-center gap-2 px-3.5 py-1.5 rounded-xl bg-ice-100 text-pengu-900 font-mono font-bold text-sm border border-ice-300">
+                            <i class="fa-solid fa-clock animate-pulse text-ice-600"></i>
+                            <span id="quiz-timer-text">15:00</span>
+                        </div>
+                        <button onclick="attemptSubmitQuiz()" class="px-4 py-2 rounded-xl bg-pengu-700 hover:bg-pengu-800 text-white font-bold text-sm shadow-sm transition-all">
+                            Selesai & Koreksi
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Peringatan Inline Jika Masih Ada Soal Kosong -->
+                <div id="quiz-incomplete-alert" class="hidden p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-circle-exclamation text-amber-600 text-lg"></i>
+                        <span id="quiz-incomplete-msg">Masih ada soal yang belum kamu jawab. Yakin ingin mengumpulkan sekarang?</span>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="dismissIncompleteAlert()" class="px-3 py-1.5 rounded-lg bg-white border border-amber-300 font-bold text-xs hover:bg-amber-100">Periksa Lagi</button>
+                        <button onclick="gradeQuiz()" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white font-bold text-xs hover:bg-amber-700">Tetap Kumpulkan</button>
+                    </div>
+                </div>
+
+                <!-- Container 10 Soal -->
+                <div id="quiz-items-container" class="space-y-5"></div>
+
+                <!-- Tombol Submit Bawah -->
+                <div class="bg-white rounded-2xl p-5 border border-pengu-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <p class="text-sm text-pengu-700">Periksa kembali tanda positif/negatif koordinatmu sebelum dikoreksi Pipi!</p>
+                    <button onclick="attemptSubmitQuiz()" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-pengu-700 to-pengu-500 hover:from-pengu-800 hover:to-pengu-600 text-white font-extrabold text-sm shadow-pengu-md transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-check-double"></i>
+                        <span>Kumpulkan & Lihat Koreksi</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Layar Hasil & Koreksi Otomatis -->
+            <div id="quiz-result-view" class="hidden space-y-6">
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-pengu-200 shadow-pengu-md text-center space-y-5">
+                    <!-- Maskot Pinguin Hasil Kuis -->
+                    <div class="w-24 h-24 mx-auto animate-penguin">
+                        <svg viewBox="0 0 120 120" class="w-full h-full" aria-hidden="true">
+                            <ellipse cx="60" cy="68" rx="34" ry="40" fill="#2d425a"/>
+                            <ellipse cx="60" cy="74" rx="23" ry="29" fill="#f8fafc"/>
+                            <circle cx="60" cy="38" r="24" fill="#2d425a"/>
+                            <path d="M 42 38 C 42 27, 57 27, 60 35 C 63 27, 78 27, 78 38 C 78 49, 69 54, 60 54 C 51 54, 42 49, 42 38 Z" fill="#f8fafc"/>
+                            <!-- Mata Senang Melengkung -->
+                            <path d="M 47 38 Q 51 33 55 38" stroke="#1a2533" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+                            <path d="M 65 38 Q 69 33 73 38" stroke="#1a2533" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+                            <polygon points="55,42 65,42 60,49" fill="#f59e0b"/>
+                            <ellipse cx="46" cy="107" rx="9" ry="4.5" fill="#f59e0b"/>
+                            <ellipse cx="74" cy="107" rx="9" ry="4.5" fill="#f59e0b"/>
+                        </svg>
+                    </div>
+
+                    <div>
+                        <span class="px-3.5 py-1 rounded-full bg-ice-100 text-pengu-800 text-xs font-extrabold uppercase tracking-wider">Pesan dari Pipi si Pinguin</span>
+                        <h2 id="res-heading" class="text-2xl sm:text-3xl font-extrabold text-pengu-950 mt-2">Hebat Sekali!</h2>
+                        <p id="res-penguin-msg" class="text-sm sm:text-base text-pengu-700 mt-1 max-w-xl mx-auto">Kamu sudah menyelesaikan tantangan transformasi geometri.</p>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3 max-w-lg mx-auto pt-2">
+                        <div class="p-4 rounded-2xl bg-pengu-50 border border-pengu-200">
+                            <div class="text-xs font-bold text-pengu-600 uppercase">Nilai Akhir</div>
+                            <div id="res-score-val" class="text-3xl font-extrabold text-pengu-950 mt-1">100</div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+                            <div class="text-xs font-bold text-emerald-600 uppercase">Benar</div>
+                            <div id="res-correct-val" class="text-3xl font-extrabold text-emerald-700 mt-1">10</div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200">
+                            <div class="text-xs font-bold text-rose-600 uppercase">Salah</div>
+                            <div id="res-wrong-val" class="text-3xl font-extrabold text-rose-700 mt-1">0</div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                        <button onclick="resetQuizScreen()" class="px-5 py-2.5 rounded-xl bg-pengu-100 hover:bg-pengu-200 text-pengu-800 font-bold text-sm transition-colors flex items-center gap-2">
+                            <i class="fa-solid fa-rotate-right"></i>
+                            <span>Ulangi Kuis</span>
+                        </button>
+                        <button onclick="switchTab('refleksi')" class="px-5 py-2.5 rounded-xl bg-pengu-700 hover:bg-pengu-800 text-white font-bold text-sm shadow-pengu-sm transition-colors flex items-center gap-2">
+                            <span>Buat Kartu Refleksi Diri</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Ulasan & Penjelasan Singkat Setiap Nomor -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-pengu-200 shadow-pengu-sm space-y-5">
+                    <div class="border-b border-pengu-100 pb-4">
+                        <h3 class="text-xl font-extrabold text-pengu-950">Koreksi & Penjelasan Langkah demi Langkah</h3>
+                        <p class="text-sm text-pengu-700">Cermati pembahasan singkat di bawah ini untuk memahami letak kekeliruan jika ada jawaban yang salah.</p>
+                    </div>
+                    <div id="quiz-review-list" class="space-y-4"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================
+             TAB 6: REFLEKSI DIRI
+             ======================================================== -->
+        <section id="tab-refleksi" class="tab-panel space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- Form Refleksi Siswa -->
+                <div class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border border-pengu-200 shadow-pengu-sm space-y-5">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-pengu-500">Evaluasi Diri</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-pengu-950 mt-1">Refleksi Pembelajaran</h2>
+                        <p class="text-sm text-pengu-700 mt-1">Catat pengalaman belajarmu bersama Pipi untuk membuat Kartu Refleksi pribadi!</p>
+                    </div>
+
+                    <form id="reflection-form" onsubmit="generateReflectionCard(event)" class="space-y-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="ref-student-name" class="block text-xs font-bold uppercase text-pengu-800 mb-1.5">Nama Lengkap</label>
+                                <input type="text" id="ref-student-name" required placeholder="Contoh: Raka Pratama" class="w-full px-4 py-2.5 rounded-xl border border-pengu-200 focus:border-pengu-600 focus:outline-none text-sm bg-pengu-50/40">
+                            </div>
+                            <div>
+                                <label for="ref-student-class" class="block text-xs font-bold uppercase text-pengu-800 mb-1.5">Kelas</label>
+                                <input type="text" id="ref-student-class" required placeholder="Contoh: XI-IPA 1" class="w-full px-4 py-2.5 rounded-xl border border-pengu-200 focus:border-pengu-600 focus:outline-none text-sm bg-pengu-50/40">
+                            </div>
+                        </div>
+
+                        <!-- Skala Pemahaman -->
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-pengu-800 mb-2">Tingkat Pemahamanmu Sekarang:</label>
+                            <div class="grid grid-cols-5 gap-2">
+                                <button type="button" onclick="pickRefRating(1, '😕 Masih Bingung')" class="ref-rate-btn p-2.5 rounded-xl border-2 border-pengu-200 hover:border-pengu-400 flex flex-col items-center gap-1 transition-all">
+                                    <span class="text-2xl">😕</span>
+                                    <span class="text-[10px] font-bold text-pengu-800">Bingung</span>
+                                </button>
+                                <button type="button" onclick="pickRefRating(2, '🙂 Cukup Paham')" class="ref-rate-btn p-2.5 rounded-xl border-2 border-pengu-200 hover:border-pengu-400 flex flex-col items-center gap-1 transition-all">
+                                    <span class="text-2xl">🙂</span>
+                                    <span class="text-[10px] font-bold text-pengu-800">Cukup</span>
+                                </button>
+                                <button type="button" onclick="pickRefRating(3, '😊 Paham')" class="ref-rate-btn p-2.5 rounded-xl border-2 border-pengu-200 hover:border-pengu-400 flex flex-col items-center gap-1 transition-all">
+                                    <span class="text-2xl">😊</span>
+                                    <span class="text-[10px] font-bold text-pengu-800">Paham</span>
+                                </button>
+                                <button type="button" onclick="pickRefRating(4, '🐧 Sangat Paham')" class="ref-rate-btn p-2.5 rounded-xl border-2 border-pengu-700 bg-pengu-100 flex flex-col items-center gap-1 transition-all">
+                                    <span class="text-2xl">🐧</span>
+                                    <span class="text-[10px] font-bold text-pengu-950">Sangat Paham</span>
+                                </button>
+                                <button type="button" onclick="pickRefRating(5, '🏆 Siap Ujian!')" class="ref-rate-btn p-2.5 rounded-xl border-2 border-pengu-200 hover:border-pengu-400 flex flex-col items-center gap-1 transition-all">
+                                    <span class="text-2xl">🏆</span>
+                                    <span class="text-[10px] font-bold text-pengu-800">Siap Ujian</span>
+                                </button>
+                            </div>
+                            <input type="hidden" id="ref-rate-label" value="🐧 Sangat Paham">
+                        </div>
+
+                        <!-- Materi yang Sudah Dikuasai -->
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-pengu-800 mb-2">Topik yang Sudah Dikuasai:</label>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+                                <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-pengu-50 border border-pengu-200 cursor-pointer">
+                                    <input type="checkbox" name="topics-mastered" value="Translasi (Pergeseran)" checked class="accent-pengu-700 w-4 h-4">
+                                    <span>Translasi (Pergeseran)</span>
+                                </label>
+                                <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-pengu-50 border border-pengu-200 cursor-pointer">
+                                    <input type="checkbox" name="topics-mastered" value="Refleksi (Pencerminan)" checked class="accent-pengu-700 w-4 h-4">
+                                    <span>Refleksi (Pencerminan)</span>
+                                </label>
+                                <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-pengu-50 border border-pengu-200 cursor-pointer">
+                                    <input type="checkbox" name="topics-mastered" value="Rotasi (Perputaran)" class="accent-pengu-700 w-4 h-4">
+                                    <span>Rotasi (Perputaran)</span>
+                                </label>
+                                <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-pengu-50 border border-pengu-200 cursor-pointer">
+                                    <input type="checkbox" name="topics-mastered" value="Dilatasi & Komposisi" class="accent-pengu-700 w-4 h-4">
+                                    <span>Dilatasi & Komposisi</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Kendala & Rencana Belajar -->
+                        <div>
+                            <label for="ref-challenge" class="block text-xs font-bold uppercase text-pengu-800 mb-1.5">Bagian yang masih perlu dilatih lagi:</label>
+                            <textarea id="ref-challenge" rows="2" placeholder="Contoh: Rotasi dengan pusat P(a, b) atau transformasi persamaan kurva..." class="w-full px-4 py-2.5 rounded-xl border border-pengu-200 focus:border-pengu-600 focus:outline-none text-sm bg-pengu-50/40"></textarea>
+                        </div>
+
+                        <div>
+                            <label for="ref-next-step" class="block text-xs font-bold uppercase text-pengu-800 mb-1.5">Target & Rencana Belajarmu:</label>
+                            <textarea id="ref-next-step" rows="2" required placeholder="Contoh: Menghafal matriks refleksi & rotasi lalu mengerjakan 5 soal latihan tambahan..." class="w-full px-4 py-2.5 rounded-xl border border-pengu-200 focus:border-pengu-600 focus:outline-none text-sm bg-pengu-50/40"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-pengu-700 to-pengu-500 hover:from-pengu-800 hover:to-pengu-600 text-white font-extrabold text-sm shadow-pengu-md transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-sparkles"></i>
+                            <span>Perbarui Kartu Refleksi Pinguin</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Kartu Refleksi Bertema Pinguin Biru Abu -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div id="reflection-summary-card" class="bg-gradient-to-br from-white via-pengu-50 to-ice-100 rounded-3xl p-6 border-2 border-pengu-300 shadow-pengu-md space-y-4 relative overflow-hidden">
+                        <!-- Header Kartu dengan Ilustrasi Pinguin -->
+                        <div class="flex items-center justify-between border-b border-pengu-200 pb-3">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-10 h-10 rounded-xl bg-pengu-800 p-1 flex items-center justify-center shrink-0">
+                                    <svg viewBox="0 0 64 64" class="w-full h-full" aria-hidden="true">
+                                        <ellipse cx="32" cy="36" rx="19" ry="22" fill="#1e293b"/>
+                                        <ellipse cx="32" cy="39" rx="13" ry="16" fill="#f8fafc"/>
+                                        <circle cx="26" cy="24" r="2.5" fill="#ffffff"/>
+                                        <circle cx="38" cy="24" r="2.5" fill="#ffffff"/>
+                                        <polygon points="28,28 36,28 32,33" fill="#f59e0b"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3 class="font-extrabold text-pengu-950 text-sm">Kartu Refleksi PenguMath</h3>
+                                    <span id="ref-card-date" class="text-[11px] text-pengu-600 font-semibold">Transformasi Geometri SMA</span>
+                                </div>
+                            </div>
+                            <span id="ref-card-score-badge" class="px-2.5 py-1 rounded-full bg-pengu-200 text-pengu-900 text-xs font-extrabold">Kuis: -</span>
+                        </div>
+
+                        <div class="space-y-3 text-sm">
+                            <div class="flex justify-between items-center bg-white/85 p-3 rounded-xl border border-pengu-200">
+                                <div>
+                                    <div class="text-[11px] font-bold uppercase text-pengu-500">Nama Siswa</div>
+                                    <div id="ref-card-name" class="font-extrabold text-pengu-950">Belum diisi</div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-[11px] font-bold uppercase text-pengu-500">Kelas</div>
+                                    <div id="ref-card-class" class="font-bold text-pengu-800">-</div>
+                                </div>
+                            </div>
+
+                            <div class="bg-white/85 p-3 rounded-xl border border-pengu-200">
+                                <div class="text-[11px] font-bold uppercase text-pengu-500">Status Pemahaman</div>
+                                <div id="ref-card-rating" class="font-extrabold text-pengu-800 text-base mt-0.5">🐧 Sangat Paham</div>
+                            </div>
+
+                            <div class="bg-white/85 p-3 rounded-xl border border-pengu-200">
+                                <div class="text-[11px] font-bold uppercase text-pengu-500 mb-1">Materi Dikuasai</div>
+                                <div id="ref-card-topics" class="text-xs font-semibold text-pengu-900 space-y-0.5">
+                                    <div>• Translasi (Pergeseran)</div>
+                                    <div>• Refleksi (Pencerminan)</div>
+                                </div>
+                            </div>
+
+                            <div class="bg-white/85 p-3 rounded-xl border border-pengu-200">
+                                <div class="text-[11px] font-bold uppercase text-pengu-500 mb-1">Catatan & Target Belajar</div>
+                                <p id="ref-card-plan" class="text-xs text-pengu-900 italic">"Isi form di samping lalu simpan untuk memperbarui kartu refleksimu bersama Pipi!"</p>
+                            </div>
+                        </div>
+
+                        <div id="ref-saved-banner" class="hidden p-2.5 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-800 text-xs font-bold text-center">
+                            <i class="fa-solid fa-circle-check mr-1"></i> Kartu refleksi berhasil disimpan!
+                        </div>
+
+                        <div class="flex items-center gap-2 pt-1 no-print">
+                            <button type="button" onclick="window.print()" class="flex-1 py-2.5 px-3 rounded-xl bg-pengu-700 hover:bg-pengu-800 text-white font-bold text-xs transition-colors flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-print"></i>
+                                <span>Cetak / Simpan PDF</span>
+                            </button>
+                            <button type="button" onclick="copyReflectionCard()" class="py-2.5 px-3.5 rounded-xl bg-white hover:bg-pengu-100 border border-pengu-300 text-pengu-800 font-bold text-xs transition-colors flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-copy"></i>
+                                <span id="ref-copy-label">Salin</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-white border-t border-pengu-200 py-5 mt-10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-pengu-600">
+            <div class="font-semibold">
+                <span class="text-pengu-950 font-extrabold">PenguMath</span> — Media Pembelajaran Interaktif Transformasi Geometri SMA
+            </div>
+            <div>
+                Translasi • Refleksi • Rotasi • Dilatasi • Ditemani Pipi si Pinguin 🐧❄️
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== JAVASCRIPT LOGIKA INTERAKTIF ==================== -->
+    <script>
+        /* =================================================================
+           1. DATA 6 CONTOH SOAL & PEMBAHASAN TINGKAT SMA
+           ================================================================= */
+        const exampleProblems = [
+            {
+                id: 1,
+                category: "Translasi Titik",
+                badge: "bg-sky-100 text-sky-800",
+                question: "Titik <strong>A(-4, 7)</strong> ditranslasikan oleh vektor <strong>T = (6, -3)</strong>. Tentukan koordinat bayangan titik A!",
+                steps: [
+                    "<strong>Gunakan rumus translasi A(x, y) &rarr; A'(x + a, y + b):</strong><br>Diketahui x = -4, y = 7, a = 6, dan b = -3.",
+                    "<strong>Hitung masing-masing komponen koordinat:</strong><br>x' = -4 + 6 = <strong>2</strong><br>y' = 7 + (-3) = <strong>4</strong>",
+                    "Jadi, koordinat bayangannya adalah <strong>A'(2, 4)</strong>."
+                ]
+            },
+            {
+                id: 2,
+                category: "Refleksi Terhadap Garis",
+                badge: "bg-indigo-100 text-indigo-800",
+                question: "Tentukan bayangan titik <strong>B(5, -2)</strong> jika dicerminkan terhadap garis <strong>y = -x</strong>, kemudian dilanjutkan pencerminan terhadap garis <strong>x = 3</strong>!",
+                steps: [
+                    "<strong>Langkah 1: Pencerminan terhadap garis y = -x</strong><br>Rumus: B(x, y) &rarr; B'(-y, -x)<br>B(5, -2) &rarr; B'(-(-2), -5) = <strong>B'(2, -5)</strong>",
+                    "<strong>Langkah 2: Pencerminan B'(2, -5) terhadap garis x = 3</strong><br>Rumus: B'(x', y') &rarr; B''(2h - x', y') dengan h = 3<br>x'' = 2(3) - 2 = 6 - 2 = <strong>4</strong><br>y'' = <strong>-5</strong>",
+                    "Jadi, koordinat bayangan akhirnya adalah <strong>B''(4, -5)</strong>."
+                ]
+            },
+            {
+                id: 3,
+                category: "Rotasi Pusat P(a, b)",
+                badge: "bg-teal-100 text-teal-800",
+                question: "Titik <strong>C(6, 1)</strong> dirotasikan sebesar <strong>90&deg; berlawanan arah jarum jam</strong> terhadap titik pusat <strong>P(2, 3)</strong>. Tentukan koordinat bayangan titik C!",
+                steps: [
+                    "<strong>Gunakan rumus rotasi +90&deg; dengan pusat P(a, b):</strong><br>x' - a = -(y - b) &nbsp;dan&nbsp; y' - b = (x - a)",
+                    "<strong>Substitusi x = 6, y = 1, a = 2, dan b = 3:</strong><br>x' - 2 = -(1 - 3) = -(-2) = 2 &rarr; x' = 2 + 2 = <strong>4</strong><br>y' - 3 = (6 - 2) = 4 &rarr; y' = 3 + 4 = <strong>7</strong>",
+                    "Jadi, koordinat bayangan titik C adalah <strong>C'(4, 7)</strong>."
+                ]
+            },
+            {
+                id: 4,
+                category: "Dilatasi Pusat P(a, b)",
+                badge: "bg-amber-100 text-amber-800",
+                question: "Tentukan bayangan titik <strong>D(-1, 5)</strong> setelah didilatasikan terhadap pusat <strong>P(2, 1)</strong> dengan faktor skala <strong>k = -3</strong>!",
+                steps: [
+                    "<strong>Gunakan rumus dilatasi pusat P(a, b) skala k:</strong><br>x' = a + k(x - a)<br>y' = b + k(y - b)",
+                    "<strong>Substitusi nilai x = -1, y = 5, a = 2, b = 1, k = -3:</strong><br>x' = 2 + (-3)(-1 - 2) = 2 + (-3)(-3) = 2 + 9 = <strong>11</strong><br>y' = 1 + (-3)(5 - 1) = 1 + (-3)(4) = 1 - 12 = <strong>-11</strong>",
+                    "Jadi, bayangan titik D adalah <strong>D'(11, -11)</strong>."
+                ]
+            },
+            {
+                id: 5,
+                category: "Transformasi Persamaan Garis",
+                badge: "bg-purple-100 text-purple-800",
+                question: "Tentukan persamaan bayangan garis <strong>2x - 3y + 6 = 0</strong> oleh translasi <strong>T = (-1, 4)</strong>!",
+                steps: [
+                    "<strong>Hubungkan (x', y') dengan (x, y):</strong><br>x' = x - 1 &rarr; <strong>x = x' + 1</strong><br>y' = y + 4 &rarr; <strong>y = y' - 4</strong>",
+                    "<strong>Substitusikan x dan y ke persamaan garis awal:</strong><br>2(x' + 1) - 3(y' - 4) + 6 = 0<br>2x' + 2 - 3y' + 12 + 6 = 0<br>2x' - 3y' + 20 = 0",
+                    "Hilangkan tanda aksen, sehingga persamaan bayangannya adalah <strong>2x - 3y + 20 = 0</strong>."
+                ]
+            },
+            {
+                id: 6,
+                category: "Komposisi Matriks & Kurva (HOTS)",
+                badge: "bg-rose-100 text-rose-800",
+                question: "Kurva <strong>y = x<sup>2</sup> - 4</strong> dicerminkan terhadap <strong>sumbu X</strong>, lalu dilanjutkan dengan dilatasi pusat <strong>O(0, 0)</strong> dengan faktor skala <strong>k = 2</strong>. Tentukan persamaan bayangan kurva tersebut!",
+                steps: [
+                    "<strong>Langkah 1: Refleksi sumbu X &rarr; (x<sub>1</sub>, y<sub>1</sub>) = (x, -y)</strong>",
+                    "<strong>Langkah 2: Dilatasi [O, 2] &rarr; (x', y') = (2x<sub>1</sub>, 2y<sub>1</sub>) = (2x, -2y)</strong><br>Diperoleh hubungan balik: <strong>x = <span class='math-chip'>x'/2</span></strong> dan <strong>y = <span class='math-chip'>-y'/2</span></strong>.",
+                    "<strong>Substitusi ke persamaan kurva y = x<sup>2</sup> - 4:</strong><br>-y'/2 = (x'/2)<sup>2</sup> - 4<br>-y'/2 = x'<sup>2</sup>/4 - 4 &nbsp;(kalikan kedua ruas dengan -4)<br>2y' = -x'<sup>2</sup> + 16",
+                    "Jadi persamaan bayangannya adalah <strong>2y = -x<sup>2</sup> + 16</strong> atau <strong>y = -<span class='math-chip'>1/2</span>x<sup>2</sup> + 8</strong>."
+                ]
+            }
+        ];
+
+        /* =================================================================
+           2. DATA 10 SOAL KUIS PILIHAN GANDA (A - E)
+           ================================================================= */
+        const quizBank = [
+            {
+                q: "Titik P(3, -5) ditranslasikan oleh T = (-4, 8). Koordinat bayangan titik P adalah ...",
+                options: ["P'(-1, 3)", "P'(7, -13)", "P'(-1, -13)", "P'(1, -3)", "P'(-7, 3)"],
+                answer: 0, // A
+                explanation: "P'(x + a, y + b) = P'(3 + (-4), -5 + 8) = P'(-1, 3)."
+            },
+            {
+                q: "Jika titik Q(a, b) ditranslasikan oleh T = (2, -3) menghasilkan bayangan Q'(5, 1), maka nilai dari a + b adalah ...",
+                options: ["3", "5", "7", "9", "11"],
+                answer: 2, // C
+                explanation: "a + 2 = 5 &rarr; a = 3, dan b - 3 = 1 &rarr; b = 4. Jadi a + b = 3 + 4 = 7."
+            },
+            {
+                q: "Bayangan titik R(-6, 4) jika dicerminkan terhadap garis y = x adalah ...",
+                options: ["R'(-6, -4)", "R'(6, 4)", "R'(4, -6)", "R'(-4, 6)", "R'(4, 6)"],
+                answer: 2, // C
+                explanation: "Pencerminan terhadap garis y = x membalik posisi (x, y) menjadi (y, x). Maka R(-6, 4) &rarr; R'(4, -6)."
+            },
+            {
+                q: "Titik S(2, 7) dicerminkan terhadap garis y = 3. Koordinat bayangan titik S adalah ...",
+                options: ["S'(4, 7)", "S'(2, -1)", "S'(2, 1)", "S'(-2, -1)", "S'(2, -4)"],
+                answer: 1, // B
+                explanation: "Refleksi terhadap y = k menghasilkan (x, 2k - y). Dengan k = 3: S'(2, 2(3) - 7) = S'(2, 6 - 7) = S'(2, -1)."
+            },
+            {
+                q: "Titik T(4, -3) dirotasikan terhadap titik pusat O(0, 0) sebesar 90&deg; searah jarum jam (-90&deg;). Bayangan titik T adalah ...",
+                options: ["T'(3, 4)", "T'(-3, 4)", "T'(-3, -4)", "T'(3, -4)", "T'(-4, 3)"],
+                answer: 2, // C
+                explanation: "Rotasi -90&deg; (searah jarum jam) pusat O(0,0) mengubah (x, y) menjadi (y, -x). Maka T(4, -3) &rarr; T'(-3, -4)."
+            },
+            {
+                q: "Bayangan titik U(5, 2) oleh rotasi sebesar 180&deg; dengan titik pusat P(1, -1) adalah ...",
+                options: ["U'(-3, -4)", "U'(-5, -2)", "U'(-3, 0)", "U'(3, -4)", "U'(-4, -3)"],
+                answer: 0, // A
+                explanation: "Rotasi 180&deg; pusat P(a, b): x' = 2a - x = 2(1) - 5 = -3, dan y' = 2b - y = 2(-1) - 2 = -4. Jadi U'(-3, -4)."
+            },
+            {
+                q: "Titik V(-3, 6) didilatasikan dengan pusat O(0, 0) dan faktor skala k = -2/3. Koordinat bayangan titik V adalah ...",
+                options: ["V'(-2, 4)", "V'(2, -4)", "V'(2, 4)", "V'(-2, -4)", "V'(4, -2)"],
+                answer: 1, // B
+                explanation: "x' = (-2/3)(-3) = 2, dan y' = (-2/3)(6) = -4. Maka bayangannya adalah V'(2, -4)."
+            },
+            {
+                q: "Segitiga ABC memiliki luas 12 cm<sup>2</sup>. Jika segitiga tersebut didilatasikan dengan faktor skala k = 3, maka luas bayangan segitiga ABC adalah ...",
+                options: ["24 cm²", "36 cm²", "72 cm²", "108 cm²", "144 cm²"],
+                answer: 3, // D
+                explanation: "Luas bayangan hasil dilatasi dengan faktor skala k adalah k² × Luas awal = 3² × 12 = 9 × 12 = 108 cm²."
+            },
+            {
+                q: "Persamaan bayangan garis 3x + y - 5 = 0 setelah dicerminkan terhadap sumbu Y adalah ...",
+                options: ["3x - y - 5 = 0", "-3x + y - 5 = 0", "-3x - y - 5 = 0", "x + 3y - 5 = 0", "3x + y + 5 = 0"],
+                answer: 1, // B
+                explanation: "Refleksi terhadap sumbu Y mengubah x &rarr; -x dan y &rarr; y. Substitusi x = -x' ke persamaan: 3(-x') + y' - 5 = 0 &rarr; -3x + y - 5 = 0."
+            },
+            {
+                q: "Titik W(2, 1) ditransformasikan oleh matriks <span class='math-chip'>[[0, -1], [1, 0]]</span>, lalu dilanjutkan pencerminan terhadap sumbu X. Bayangan akhir titik W adalah ...",
+                options: ["W'(-1, 2)", "W'(-1, -2)", "W'(1, -2)", "W'(2, -1)", "W'(1, 2)"],
+                answer: 1, // B
+                explanation: "Matriks [[0, -1], [1, 0]] adalah rotasi +90&deg;: W(2, 1) &rarr; W'(-1, 2). Lalu refleksi sumbu X mengubah y menjadi -y &rarr; W''(-1, -2)."
+            }
+        ];
+
+        /* =================================================================
+           3. NAVIGASI TAB
+           ================================================================= */
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            const target = document.getElementById('tab-' + tabId);
+            if (target) target.classList.add('active');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.classList.add('bg-pengu-700', 'text-white', 'shadow-pengu-sm');
+                    btn.classList.remove('text-pengu-800', 'hover:bg-pengu-100');
+                } else {
+                    btn.classList.remove('bg-pengu-700', 'text-white', 'shadow-pengu-sm');
+                    btn.classList.add('text-pengu-800', 'hover:bg-pengu-100');
+                }
+            });
+
+            // Jika pindah ke tab materi, gambar ulang kanvas agar dimensinya presisi
+            if (tabId === 'materi') {
+                setTimeout(resizeAndDrawCanvas, 50);
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* =================================================================
+           4. SIMULATOR VISUAL KANVAS KOORDINAT KARTESIUS
+           ================================================================= */
+        let currentSimState = {
+            x: 2, y: 3,
+            xp: 5, yp: 1,
+            type: 'translasi',
+            extra: {}
+        };
+
+        function handleTransformTypeChange() {
+            const type = document.getElementById('sim-type').value;
+            const container = document.getElementById('sim-params-container');
+
+            if (type === 'translasi') {
+                container.innerHTML = `
+                    <div class="text-xs font-bold text-pengu-800">Vektor Pergeseran T(a, b):</div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-pengu-600 mb-1">Geser Horizontal (a)</label>
+                            <input type="number" id="param-ta" min="-6" max="6" value="3" oninput="runTransformSim()" class="w-full px-3 py-1.5 rounded-lg border border-pengu-300 font-mono font-bold text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-pengu-600 mb-1">Geser Vertikal (b)</label>
+                            <input type="number" id="param-tb" min="-6" max="6" value="-2" oninput="runTransformSim()" class="w-full px-3 py-1.5 rounded-lg border border-pengu-300 font-mono font-bold text-sm">
+                        </div>
+                    </div>
+                `;
+            } else if (type === 'refleksi') {
+                container.innerHTML = `
+                    <label class="block text-xs font-bold text-pengu-800 mb-1">Pilih Cermin Datar:</label>
+                    <select id="param-mirror" onchange="runTransformSim()" class="w-full px-3 py-2 rounded-lg border border-pengu-300 font-bold text-xs sm:text-sm text-pengu-950">
+                        <option value="sumbuX">Sumbu X  &rarr;  (x, -y)</option>
+                        <option value="sumbuY">Sumbu Y  &rarr;  (-x, y)</option>
+                        <option value="pusatO">Titik Asal O(0, 0)  &rarr;  (-x, -y)</option>
+                        <option value="garisYX">Garis y = x  &rarr;  (y, x)</option>
+                        <option value="garisYMinX">Garis y = -x  &rarr;  (-y, -x)</option>
+                        <option value="garisX2">Garis x = 2  &rarr;  (4 - x, y)</option>
+                        <option value="garisY1">Garis y = 1  &rarr;  (x, 2 - y)</option>
+                    </select>
+                `;
+            } else if (type === 'rotasi') {
+                container.innerHTML = `
+                    <label class="block text-xs font-bold text-pengu-800 mb-1">Sudut Rotasi Pusat O(0, 0):</label>
+                    <select id="param-angle" onchange="runTransformSim()" class="w-full px-3 py-2 rounded-lg border border-pengu-300 font-bold text-xs sm:text-sm text-pengu-950">
+                        <option value="90">+90&deg; (Berlawanan Jarum Jam) &rarr; (-y, x)</option>
+                        <option value="-90">-90&deg; / +270&deg; (Searah Jarum Jam) &rarr; (y, -x)</option>
+                        <option value="180">&plusmn;180&deg; (Setengah Putaran) &rarr; (-x, -y)</option>
+                    </select>
+                `;
+            } else if (type === 'dilatasi') {
+                container.innerHTML = `
+                    <label class="flex justify-between text-xs font-bold text-pengu-800 mb-1">
+                        <span>Faktor Skala (k) Pusat O(0,0):</span>
+                        <span id="param-k-badge" class="font-mono text-ice-600">2</span>
+                    </label>
+                    <input type="range" id="param-k" min="-2" max="3" step="0.5" value="2" oninput="runTransformSim()" class="w-full accent-pengu-700 cursor-pointer">
+                    <div class="flex justify-between text-[10px] font-semibold text-pengu-500">
+                        <span>k = -2</span>
+                        <span>k = 0</span>
+                        <span>k = 1</span>
+                        <span>k = 3</span>
+                    </div>
+                `;
+            }
+
+            runTransformSim();
+        }
+
+        function runTransformSim() {
+            const x = parseFloat(document.getElementById('sim-x').value) || 0;
+            const y = parseFloat(document.getElementById('sim-y').value) || 0;
+            const type = document.getElementById('sim-type').value;
+
+            let xp = x, yp = y;
+            let formulaDesc = "";
+            let extra = {};
+
+            if (type === 'translasi') {
+                const ta = parseFloat(document.getElementById('param-ta')?.value) || 0;
+                const tb = parseFloat(document.getElementById('param-tb')?.value) || 0;
+                xp = x + ta;
+                yp = y + tb;
+                formulaDesc = `x' = ${x} + (${ta}) = ${xp}  |  y' = ${y} + (${tb}) = ${yp}`;
+            } else if (type === 'refleksi') {
+                const mirror = document.getElementById('param-mirror')?.value || 'sumbuX';
+                extra.mirror = mirror;
+                if (mirror === 'sumbuX') {
+                    xp = x; yp = -y;
+                    formulaDesc = `Cermin Sumbu X: (x, -y) = (${x}, ${-y})`;
+                } else if (mirror === 'sumbuY') {
+                    xp = -x; yp = y;
+                    formulaDesc = `Cermin Sumbu Y: (-x, y) = (${-x}, ${y})`;
+                } else if (mirror === 'pusatO') {
+                    xp = -x; yp = -y;
+                    formulaDesc = `Cermin Pusat O(0,0): (-x, -y) = (${-x}, ${-y})`;
+                } else if (mirror === 'garisYX') {
+                    xp = y; yp = x;
+                    formulaDesc = `Cermin Garis y = x: (y, x) = (${y}, ${x})`;
+                } else if (mirror === 'garisYMinX') {
+                    xp = -y; yp = -x;
+                    formulaDesc = `Cermin Garis y = -x: (-y, -x) = (${-y}, ${-x})`;
+                } else if (mirror === 'garisX2') {
+                    xp = 2 * 2 - x; yp = y;
+                    formulaDesc = `Cermin Garis x = 2: (2(2) - ${x}, ${y}) = (${xp}, ${yp})`;
+                } else if (mirror === 'garisY1') {
+                    xp = x; yp = 2 * 1 - y;
+                    formulaDesc = `Cermin Garis y = 1: (${x}, 2(1) - ${y}) = (${xp}, ${yp})`;
+                }
+            } else if (type === 'rotasi') {
+                const angle = parseInt(document.getElementById('param-angle')?.value) || 90;
+                extra.angle = angle;
+                if (angle === 90) {
+                    xp = -y; yp = x;
+                    formulaDesc = `Rotasi +90°: (-y, x) = (${-y}, ${x})`;
+                } else if (angle === -90) {
+                    xp = y; yp = -x;
+                    formulaDesc = `Rotasi -90°: (y, -x) = (${y}, ${-x})`;
+                } else {
+                    xp = -x; yp = -y;
+                    formulaDesc = `Rotasi 180°: (-x, -y) = (${-x}, ${-y})`;
+                }
+            } else if (type === 'dilatasi') {
+                const k = parseFloat(document.getElementById('param-k')?.value);
+                const kVal = isNaN(k) ? 2 : k;
+                const badge = document.getElementById('param-k-badge');
+                if (badge) badge.textContent = kVal;
+                xp = +(kVal * x).toFixed(2);
+                yp = +(kVal * y).toFixed(2);
+                formulaDesc = `Dilatasi [O, ${kVal}]: (${kVal}×${x}, ${kVal}×${y}) = (${xp}, ${yp})`;
+            }
+
+            currentSimState = { x, y, xp, yp, type, extra };
+
+            document.getElementById('sim-result-coord').innerHTML = `A(${x}, ${y}) &rarr; A'(${xp}, ${yp})`;
+            document.getElementById('sim-result-formula').textContent = formulaDesc;
+
+            resizeAndDrawCanvas();
+        }
+
+        function resetCanvasSim() {
+            document.getElementById('sim-x').value = 2;
+            document.getElementById('sim-y').value = 3;
+            document.getElementById('sim-type').value = 'translasi';
+            handleTransformTypeChange();
+        }
+
+        function resizeAndDrawCanvas() {
+            const canvas = document.getElementById('cartesian-canvas');
+            const wrapper = document.getElementById('canvas-wrapper');
+            if (!canvas || !wrapper) return;
+
+            const size = wrapper.clientWidth || 440;
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = size * dpr;
+            canvas.height = size * dpr;
+
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+
+            const range = 10; // Rentang koordinat -10 sampai 10
+            const step = size / (range * 2);
+            const cx = size / 2;
+            const cy = size / 2;
+
+            const toPxX = (val) => cx + val * step;
+            const toPxY = (val) => cy - val * step;
+
+            // Bersihkan kanvas
+            ctx.clearRect(0, 0, size, size);
+
+            // Gambar grid kotak koordinat
+            ctx.lineWidth = 1;
+            for (let i = -range; i <= range; i++) {
+                ctx.strokeStyle = i === 0 ? '#334d6b' : '#e6edf4';
+                ctx.lineWidth = i === 0 ? 2 : 1;
+
+                // Garis vertikal
+                ctx.beginPath();
+                ctx.moveTo(toPxX(i), 0);
+                ctx.lineTo(toPxX(i), size);
+                ctx.stroke();
+
+                // Garis horizontal
+                ctx.beginPath();
+                ctx.moveTo(0, toPxY(i));
+                ctx.lineTo(size, toPxY(i));
+                ctx.stroke();
+
+                // Label angka sumbu (kelipatan 2)
+                if (i !== 0 && i % 2 === 0) {
+                    ctx.fillStyle = '#51789f';
+                    ctx.font = '600 10px "Fira Code", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(i, toPxX(i), cy + 13);
+                    ctx.textAlign = 'right';
+                    ctx.fillText(i, cx - 6, toPxY(i) + 3);
+                }
+            }
+
+            // Label Sumbu X, Y, dan O
+            ctx.fillStyle = '#1a2533';
+            ctx.font = 'bold 12px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('X', size - 14, cy - 8);
+            ctx.fillText('Y', cx + 10, 16);
+            ctx.fillText('O', cx - 8, cy + 13);
+
+            const { x, y, xp, yp, type, extra } = currentSimState;
+            const ax = toPxX(x), ay = toPxY(y);
+            const bxp = toPxX(xp), byp = toPxY(yp);
+
+            // Gambar garis bantu khusus (Cermin atau Busur Rotasi)
+            ctx.save();
+            ctx.setLineDash([6, 5]);
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#f59e0b';
+
+            if (type === 'refleksi') {
+                ctx.beginPath();
+                if (extra.mirror === 'sumbuX') {
+                    ctx.moveTo(0, cy); ctx.lineTo(size, cy);
+                } else if (extra.mirror === 'sumbuY') {
+                    ctx.moveTo(cx, 0); ctx.lineTo(cx, size);
+                } else if (extra.mirror === 'garisYX') {
+                    ctx.moveTo(toPxX(-range), toPxY(-range));
+                    ctx.lineTo(toPxX(range), toPxY(range));
+                } else if (extra.mirror === 'garisYMinX') {
+                    ctx.moveTo(toPxX(-range), toPxY(range));
+                    ctx.lineTo(toPxX(range), toPxY(-range));
+                } else if (extra.mirror === 'garisX2') {
+                    ctx.moveTo(toPxX(2), 0); ctx.lineTo(toPxX(2), size);
+                } else if (extra.mirror === 'garisY1') {
+                    ctx.moveTo(0, toPxY(1)); ctx.lineTo(size, toPxY(1));
+                }
+                ctx.stroke();
+            }
+
+            // Garis penghubung titik awal A ke bayangan A'
+            ctx.strokeStyle = '#0ea5e9';
+            ctx.beginPath();
+            ctx.moveTo(ax, ay);
+            ctx.lineTo(bxp, byp);
+            ctx.stroke();
+            ctx.restore();
+
+            // Gambar Titik Awal A(x, y)
+            ctx.fillStyle = '#334d6b';
+            ctx.beginPath();
+            ctx.arc(ax, ay, 7, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = '#1a2533';
+            ctx.font = 'bold 12px "Plus Jakarta Sans", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText(`A(${x}, ${y})`, ax + 10, ay - 8);
+
+            // Gambar Titik Bayangan A'(x', y') dengan Mini Wajah Pinguin
+            ctx.fillStyle = '#0284c7';
+            ctx.beginPath();
+            ctx.arc(bxp, byp, 11, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            // Wajah mini pinguin di titik bayangan
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(bxp, byp + 1, 7, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#1a2533';
+            ctx.beginPath();
+            ctx.arc(bxp - 2.5, byp - 1, 1.3, 0, Math.PI * 2);
+            ctx.arc(bxp + 2.5, byp - 1, 1.3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.moveTo(bxp - 2.2, byp + 1.5);
+            ctx.lineTo(bxp + 2.2, byp + 1.5);
+            ctx.lineTo(bxp, byp + 4.5);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#0284c7';
+            ctx.font = 'extrabold 12px "Plus Jakarta Sans", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText(`A'(${xp}, ${yp})`, bxp + 14, byp + 4);
+        }
+
+        /* =================================================================
+           5. RENDER 6 CONTOH SOAL & TOMBOL LIHAT PEMBAHASAN
+           ================================================================= */
+        let allExamplesExpanded = false;
+
+        function renderExampleProblems() {
+            const container = document.getElementById('examples-list-container');
+            container.innerHTML = exampleProblems.map(item => `
+                <div class="rounded-2xl border border-pengu-200 bg-pengu-50/40 p-5 sm:p-6 transition-all hover:border-pengu-300">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <span class="inline-flex items-center gap-2 font-extrabold text-pengu-950 text-sm">
+                            <span class="w-7 h-7 rounded-lg bg-pengu-700 text-white flex items-center justify-center text-xs">${item.id}</span>
+                            <span>Contoh Soal ${item.id}</span>
+                        </span>
+                        <span class="px-3 py-1 rounded-full text-xs font-bold ${item.badge}">${item.category}</span>
+                    </div>
+
+                    <p class="text-pengu-950 text-sm sm:text-base leading-relaxed mb-4">
+                        ${item.question}
+                    </p>
+
+                    <button type="button" onclick="toggleSingleExample(${item.id})" id="ex-btn-${item.id}" class="px-4 py-2 rounded-xl bg-white hover:bg-pengu-700 text-pengu-800 hover:text-white border border-pengu-300 hover:border-pengu-700 font-bold text-xs sm:text-sm shadow-sm transition-all inline-flex items-center gap-2">
+                        <i class="fa-solid fa-eye"></i>
+                        <span>Lihat Pembahasan</span>
+                    </button>
+
+                    <div id="ex-sol-${item.id}" class="hidden mt-4 p-4 sm:p-5 rounded-xl bg-white border-l-4 border-pengu-700 shadow-sm space-y-2.5">
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-pengu-600 flex items-center gap-1.5">
+                            <i class="fa-solid fa-snowflake text-ice-500"></i>
+                            <span>Langkah Penyelesaian:</span>
+                        </div>
+                        <ol class="list-decimal list-inside space-y-2 text-sm text-pengu-950 leading-relaxed">
+                            ${item.steps.map(s => `<li class="pl-1">${s}</li>`).join('')}
+                        </ol>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleSingleExample(id) {
+            const box = document.getElementById(`ex-sol-${id}`);
+            const btn = document.getElementById(`ex-btn-${id}`);
+            const isHidden = box.classList.contains('hidden');
+
+            if (isHidden) {
+                box.classList.remove('hidden');
+                btn.innerHTML = `<i class="fa-solid fa-eye-slash"></i><span>Sembunyikan Pembahasan</span>`;
+                btn.classList.add('bg-pengu-700', 'text-white', 'border-pengu-700');
+                btn.classList.remove('bg-white', 'text-pengu-800');
+            } else {
+                box.classList.add('hidden');
+                btn.innerHTML = `<i class="fa-solid fa-eye"></i><span>Lihat Pembahasan</span>`;
+                btn.classList.remove('bg-pengu-700', 'text-white', 'border-pengu-700');
+                btn.classList.add('bg-white', 'text-pengu-800');
+            }
+        }
+
+        function toggleAllExamples() {
+            allExamplesExpanded = !allExamplesExpanded;
+            const masterBtn = document.getElementById('btn-toggle-all-examples');
+
+            exampleProblems.forEach(item => {
+                const box = document.getElementById(`ex-sol-${item.id}`);
+                const btn = document.getElementById(`ex-btn-${item.id}`);
+                if (allExamplesExpanded) {
+                    box.classList.remove('hidden');
+                    btn.innerHTML = `<i class="fa-solid fa-eye-slash"></i><span>Sembunyikan Pembahasan</span>`;
+                    btn.classList.add('bg-pengu-700', 'text-white', 'border-pengu-700');
+                    btn.classList.remove('bg-white', 'text-pengu-800');
+                } else {
+                    box.classList.add('hidden');
+                    btn.innerHTML = `<i class="fa-solid fa-eye"></i><span>Lihat Pembahasan</span>`;
+                    btn.classList.remove('bg-pengu-700', 'text-white', 'border-pengu-700');
+                    btn.classList.add('bg-white', 'text-pengu-800');
+                }
+            });
+
+            masterBtn.innerHTML = allExamplesExpanded
+                ? `<i class="fa-solid fa-eye-slash mr-1"></i> Tutup Semua Pembahasan`
+                : `<i class="fa-solid fa-eye mr-1"></i> Buka Semua Pembahasan`;
+        }
+
+        /* =================================================================
+           6. LOGIKA KUIS 10 SOAL (OPSI A-E + TIMER OPSIONAL + KOREKSI)
+           ================================================================= */
+        let selectedAnswers = new Array(quizBank.length).fill(null);
+        let timerHandle = null;
+        let secondsLeft = 0;
+
+        function startQuiz() {
+            selectedAnswers = new Array(quizBank.length).fill(null);
+            dismissIncompleteAlert();
+            clearInterval(timerHandle);
+
+            const minutesOpt = parseInt(document.querySelector('input[name="quiz-timer-opt"]:checked').value) || 0;
+            const timerBox = document.getElementById('quiz-timer-box');
+
+            if (minutesOpt > 0) {
+                secondsLeft = minutesOpt * 60;
+                timerBox.classList.remove('hidden');
+                timerBox.classList.add('flex');
+                refreshTimerText();
+
+                timerHandle = setInterval(() => {
+                    secondsLeft--;
+                    refreshTimerText();
+                    if (secondsLeft <= 0) {
+                        clearInterval(timerHandle);
+                        gradeQuiz();
+                    }
+                }, 1000);
+            } else {
+                timerBox.classList.add('hidden');
+                timerBox.classList.remove('flex');
+            }
+
+            renderQuizItems();
+            refreshQuizProgress();
+
+            document.getElementById('quiz-intro-view').classList.add('hidden');
+            document.getElementById('quiz-result-view').classList.add('hidden');
+            document.getElementById('quiz-active-view').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function refreshTimerText() {
+            const m = Math.floor(secondsLeft / 60);
+            const s = secondsLeft % 60;
+            document.getElementById('quiz-timer-text').textContent =
+                `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function renderQuizItems() {
+            const container = document.getElementById('quiz-items-container');
+            const letters = ['A', 'B', 'C', 'D', 'E'];
+
+            container.innerHTML = quizBank.map((item, qIndex) => `
+                <div class="bg-white rounded-3xl p-5 sm:p-7 border border-pengu-200 shadow-pengu-sm space-y-4">
+                    <div class="flex items-start gap-3">
+                        <span class="w-8 h-8 rounded-xl bg-pengu-700 text-white font-extrabold text-sm flex items-center justify-center shrink-0 mt-0.5">
+                            ${qIndex + 1}
+                        </span>
+                        <p class="text-pengu-950 font-semibold text-sm sm:text-base leading-relaxed">
+                            ${item.q}
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-2.5 pl-0 sm:pl-11">
+                        ${item.options.map((opt, oIndex) => `
+                            <label class="cursor-pointer group">
+                                <input type="radio" name="q-opt-${qIndex}" value="${oIndex}" onchange="chooseAnswer(${qIndex}, ${oIndex})" class="peer sr-only">
+                                <div class="flex items-center gap-3 p-3 rounded-xl border-2 border-pengu-100 bg-pengu-50/40 peer-checked:border-pengu-700 peer-checked:bg-pengu-100/80 hover:border-pengu-300 transition-all">
+                                    <span class="w-7 h-7 rounded-lg bg-white border border-pengu-300 text-pengu-800 font-extrabold text-xs flex items-center justify-center shrink-0 group-hover:border-pengu-500">
+                                        ${letters[oIndex]}
+                                    </span>
+                                    <span class="text-sm font-medium text-pengu-950">${opt}</span>
+                                </div>
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function chooseAnswer(qIndex, oIndex) {
+            selectedAnswers[qIndex] = oIndex;
+            refreshQuizProgress();
+            dismissIncompleteAlert();
+        }
+
+        function refreshQuizProgress() {
+            const count = selectedAnswers.filter(v => v !== null).length;
+            document.getElementById('quiz-answered-num').textContent = count;
+            document.getElementById('quiz-prog-bar').style.width = `${(count / quizBank.length) * 100}%`;
+        }
+
+        function attemptSubmitQuiz() {
+            const missing = selectedAnswers.filter(v => v === null).length;
+            if (missing > 0) {
+                const alertBox = document.getElementById('quiz-incomplete-alert');
+                document.getElementById('quiz-incomplete-msg').textContent =
+                    `Pipi melihat masih ada ${missing} soal yang kosong. Yakin ingin mengumpulkan sekarang?`;
+                alertBox.classList.remove('hidden');
+                alertBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+            gradeQuiz();
+        }
+
+        function dismissIncompleteAlert() {
+            document.getElementById('quiz-incomplete-alert').classList.add('hidden');
+        }
+
+        function gradeQuiz() {
+            clearInterval(timerHandle);
+            dismissIncompleteAlert();
+
+            let correct = 0;
+            quizBank.forEach((item, idx) => {
+                if (selectedAnswers[idx] === item.answer) correct++;
+            });
+
+            const total = quizBank.length;
+            const wrong = total - correct;
+            const score = Math.round((correct / total) * 100);
+
+            // Sinkronkan skor ke Kartu Refleksi
+            document.getElementById('ref-card-score-badge').textContent = `Kuis: ${score}/100`;
+
+            document.getElementById('res-score-val').textContent = score;
+            document.getElementById('res-correct-val').textContent = correct;
+            document.getElementById('res-wrong-val').textContent = wrong;
+
+            const heading = document.getElementById('res-heading');
+            const msg = document.getElementById('res-penguin-msg');
+
+            if (score >= 80) {
+                heading.textContent = "Luar Biasa! Pipi Bangga Padamu! 🐧✨";
+                msg.textContent = "Penguasaanmu terhadap translasi, refleksi, rotasi, dan dilatasi sudah sangat matang!";
+            } else if (score >= 60) {
+                heading.textContent = "Kerja Bagus! Terus Berlatih Ya! ❄️";
+                msg.textContent = "Kamu sudah memahami sebagian besar konsepnya. Cek penjelasan pada nomor yang keliru agar semakin mahir.";
+            } else {
+                heading.textContent = "Tetap Semangat Belajar Bersama Pipi! 💙";
+                msg.textContent = "Jangan khawatir, coba pelajari lagi penjelasan singkat di bawah ini dan gunakan simulator Kartesius di tab Materi.";
+            }
+
+            const letters = ['A', 'B', 'C', 'D', 'E'];
+            const reviewList = document.getElementById('quiz-review-list');
+
+            reviewList.innerHTML = quizBank.map((item, idx) => {
+                const userAns = selectedAnswers[idx];
+                const isRight = userAns === item.answer;
+                const userLabel = userAns !== null ? `${letters[userAns]}. ${item.options[userAns]}` : "Tidak dijawab";
+                const keyLabel = `${letters[item.answer]}. ${item.options[item.answer]}`;
+
+                return `
+                    <div class="p-5 rounded-2xl border-2 ${isRight ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40'} space-y-3">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex items-start gap-2.5">
+                                <span class="w-7 h-7 rounded-lg ${isRight ? 'bg-emerald-600' : 'bg-rose-600'} text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                                    ${idx + 1}
+                                </span>
+                                <p class="text-sm font-bold text-pengu-950 leading-relaxed">${item.q}</p>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full text-xs font-extrabold shrink-0 ${isRight ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                                ${isRight ? '<i class="fa-solid fa-check mr-1"></i>Benar' : '<i class="fa-solid fa-xmark mr-1"></i>Salah'}
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pl-0 sm:pl-9">
+                            <div class="p-2.5 rounded-xl bg-white border ${isRight ? 'border-emerald-200 text-emerald-900' : 'border-rose-200 text-rose-900'}">
+                                <span class="font-bold block text-[11px] opacity-75">Jawabanmu:</span>
+                                <span class="font-semibold">${userLabel}</span>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-white border border-emerald-200 text-emerald-900">
+                                <span class="font-bold block text-[11px] opacity-75">Kunci Jawaban:</span>
+                                <span class="font-semibold">${keyLabel}</span>
+                            </div>
+                        </div>
+
+                        <div class="pl-0 sm:pl-9">
+                            <div class="p-3 rounded-xl bg-white/95 border border-pengu-200 text-xs text-pengu-950 leading-relaxed">
+                                <strong class="text-pengu-700"><i class="fa-solid fa-snowflake text-ice-500 mr-1"></i>Penjelasan Singkat:</strong> ${item.explanation}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('quiz-active-view').classList.add('hidden');
+            document.getElementById('quiz-result-view').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetQuizScreen() {
+            clearInterval(timerHandle);
+            document.getElementById('quiz-result-view').classList.add('hidden');
+            document.getElementById('quiz-active-view').classList.add('hidden');
+            document.getElementById('quiz-intro-view').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* =================================================================
+           7. LOGIKA REFLEKSI DIRI
+           ================================================================= */
+        function pickRefRating(index, label) {
+            document.getElementById('ref-rate-label').value = label;
+            document.querySelectorAll('.ref-rate-btn').forEach((btn, idx) => {
+                if (idx + 1 === index) {
+                    btn.classList.add('border-pengu-700', 'bg-pengu-100');
+                    btn.classList.remove('border-pengu-200');
+                } else {
+                    btn.classList.remove('border-pengu-700', 'bg-pengu-100');
+                    btn.classList.add('border-pengu-200');
+                }
+            });
+        }
+
+        function generateReflectionCard(event) {
+            event.preventDefault();
+
+            const name = document.getElementById('ref-student-name').value.trim();
+            const sClass = document.getElementById('ref-student-class').value.trim();
+            const rateLabel = document.getElementById('ref-rate-label').value;
+            const challenge = document.getElementById('ref-challenge').value.trim();
+            const nextStep = document.getElementById('ref-next-step').value.trim();
+
+            const checkedTopics = Array.from(document.querySelectorAll('input[name="topics-mastered"]:checked'))
+                .map(el => el.value);
+
+            document.getElementById('ref-card-name').textContent = name || 'Siswa SMA';
+            document.getElementById('ref-card-class').textContent = sClass || '-';
+            document.getElementById('ref-card-rating').textContent = rateLabel;
+
+            const topicsContainer = document.getElementById('ref-card-topics');
+            if (checkedTopics.length > 0) {
+                topicsContainer.innerHTML = checkedTopics.map(t => `<div>• ${t}</div>`).join('');
+            } else {
+                topicsContainer.innerHTML = `<div>• Sedang mendalami seluruh materi transformasi</div>`;
+            }
+
+            let finalPlan = `"${nextStep}"`;
+            if (challenge) {
+                finalPlan += ` (Perlu latihan ekstra: ${challenge})`;
+            }
+            document.getElementById('ref-card-plan').textContent = finalPlan;
+
+            const dateStr = new Date().toLocaleDateString('id-ID', {
+                day: 'numeric', month: 'long', year: 'numeric'
+            });
+            document.getElementById('ref-card-date').textContent = `Transformasi Geometri • ${dateStr}`;
+
+            const banner = document.getElementById('ref-saved-banner');
+            banner.classList.remove('hidden');
+            setTimeout(() => banner.classList.add('hidden'), 3500);
+        }
+
+        function copyReflectionCard() {
+            const name = document.getElementById('ref-card-name').textContent;
+            const sClass = document.getElementById('ref-card-class').textContent;
+            const rating = document.getElementById('ref-card-rating').textContent;
+            const score = document.getElementById('ref-card-score-badge').textContent;
+            const plan = document.getElementById('ref-card-plan').textContent;
+
+            const summary = `KARTU REFLEKSI PENGUMATH (TRANSFORMASI GEOMETRI)\nNama: ${name} (${sClass})\nPemahaman: ${rating}\nSkor ${score}\nTarget Belajar: ${plan}`;
+
+            const tempArea = document.createElement('textarea');
+            tempArea.value = summary;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempArea);
+
+            const copyLbl = document.getElementById('ref-copy-label');
+            copyLbl.textContent = 'Tersalin!';
+            setTimeout(() => { copyLbl.textContent = 'Salin'; }, 2000);
+        }
+
+        /* =================================================================
+           8. INISIALISASI HALAMAN
+           ================================================================= */
+        window.addEventListener('DOMContentLoaded', () => {
+            switchTab('beranda');
+            handleTransformTypeChange();
+            renderExampleProblems();
+        });
+
+        window.addEventListener('resize', () => {
+            if (document.getElementById('tab-materi').classList.contains('active')) {
+                resizeAndDrawCanvas();
+            }
+        });
+    </script>
+</body>
+</html>
